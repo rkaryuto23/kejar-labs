@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>kejar-lab Plan</title>
+<style>
+  :root {
+    --ink: #1c2430;
+    --muted: #5b6676;
+    --line: #d9dee6;
+    --paper: #ffffff;
+    --soft: #f4f6f9;
+    --product: #7a4fd6;
+    --product-soft: #efe8fc;
+    --tech: #1f7a6d;
+    --tech-soft: #e2f3f0;
+    --lead: #c2571a;
+    --lead-soft: #fcebdf;
+    --manager: #2f5fb3;
+    --manager-soft: #e4ecfa;
+    --ok: #2e7d32;
+    --ok-soft: #e6f2e6;
+    --stop: #b3261e;
+    --stop-soft: #fbe5e3;
+    --wait: #8a6d00;
+    --wait-soft: #fbf3d6;
+  }
+  @page { size: A4; margin: 16mm 16mm 18mm; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 10.5pt/1.55 "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+  h1, h2, h3 { line-height: 1.2; margin: 0; }
+  h2 { font-size: 19pt; margin-bottom: 4mm; letter-spacing: -0.01em; }
+  h3 { font-size: 12pt; margin: 6mm 0 2mm; }
+  p { margin: 0 0 3mm; }
+  .eyebrow { font-size: 8.5pt; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 2mm; }
+  .lede { font-size: 12pt; color: var(--muted); max-width: 150mm; }
+  section { break-before: page; }
+  figure { margin: 5mm 0; break-inside: avoid; }
+  figcaption { font-size: 8.5pt; color: var(--muted); margin-top: 2mm; }
+  svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: "Segoe UI", system-ui, sans-serif; }
+  ul { margin: 0 0 3mm; padding-left: 5mm; }
+  li { margin-bottom: 1.2mm; }
+  .note { background: var(--soft); border-left: 3px solid var(--line); padding: 3mm 4mm; border-radius: 0 6px 6px 0; break-inside: avoid; }
+  .note strong { color: var(--ink); }
+  table { width: 100%; border-collapse: collapse; font-size: 9.5pt; break-inside: avoid; }
+  th, td { text-align: left; padding: 2.2mm 3mm; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 8.5pt; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+  .pill { display: inline-block; padding: 0.4mm 2.2mm; border-radius: 99px; font-size: 8pt; font-weight: 600; white-space: nowrap; }
+  .p-product { background: var(--product-soft); color: var(--product); }
+  .p-tech { background: var(--tech-soft); color: var(--tech); }
+  .p-lead { background: var(--lead-soft); color: var(--lead); }
+  .p-manager { background: var(--manager-soft); color: var(--manager); }
+  .p-ok { background: var(--ok-soft); color: var(--ok); }
+  .p-wait { background: var(--wait-soft); color: var(--wait); }
+  .p-todo { background: var(--soft); color: var(--muted); }
+
+  /* Cover */
+  .cover { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; }
+  .cover h1 { font-size: 34pt; letter-spacing: -0.02em; margin: 3mm 0 5mm; }
+  .cover .lede { font-size: 14pt; }
+  .tldr { border: 1px solid var(--line); border-radius: 10px; padding: 5mm 6mm; }
+  .tldr h3 { margin-top: 0; }
+  .tldr ol { margin: 0; padding-left: 5mm; }
+  .tldr li { margin-bottom: 2mm; }
+  .meta { font-size: 9pt; color: var(--muted); }
+
+  /* Journey */
+  .journey { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; }
+  .step { border: 1px solid var(--line); border-top: 4px solid var(--c); border-radius: 8px; padding: 3mm; background: var(--paper); position: relative; break-inside: avoid; }
+  .step .n { font-size: 8pt; font-weight: 700; color: var(--c); }
+  .step .t { font-weight: 700; margin: 0.5mm 0 1mm; font-size: 10pt; }
+  .step .d { font-size: 8.5pt; color: var(--muted); line-height: 1.4; }
+  .step .who { margin-top: 2mm; }
+  .s-product { --c: var(--product); }
+  .s-lead { --c: var(--lead); }
+  .s-tech { --c: var(--tech); }
+  .s-manager { --c: var(--manager); }
+  .row-label { grid-column: 1 / -1; font-size: 8.5pt; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 1mm; }
+
+  /* Spec folder */
+  .folder { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 3mm; }
+  .file { border: 1px solid var(--line); border-radius: 8px; padding: 4mm; break-inside: avoid; }
+  .file .name { font-family: Consolas, "Cascadia Mono", monospace; font-weight: 700; font-size: 11pt; }
+  .file .what { font-size: 9pt; color: var(--muted); margin: 1.5mm 0 2.5mm; line-height: 1.45; }
+  .file ul { font-size: 8.8pt; padding-left: 4mm; margin: 0 0 2.5mm; }
+  .code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 8.8pt; background: var(--soft); border-radius: 6px; padding: 3mm 4mm; white-space: pre; line-height: 1.5; }
+
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
+  .issues { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6mm 5mm; font-size: 9pt; }
+  .issue { display: flex; gap: 2mm; align-items: baseline; border-bottom: 1px solid var(--line); padding: 1.3mm 0; }
+  .issue .num { font-weight: 700; width: 6mm; color: var(--muted); }
+  .issue .ttl { flex: 1; }
+</style>
+</head>
+<body>
+
+<!-- ============ COVER ============ -->
+<div class="cover">
+  <div>
+    <div class="eyebrow">Plan · December 2026</div>
+    <h1>kejar-lab:<br>how we'll build it</h1>
+    <p class="lede">One shared home for every product spec, written by product, built from by tech, and checked automatically so nothing important slips through.</p>
+  </div>
+
+  <div class="tldr">
+    <h3>The short version</h3>
+    <ol>
+      <li><strong>Specs move out of Notion into one Git project</strong> called kejar-lab, as plain text files that people and Claude Code can both read.</li>
+      <li><strong>Each spec is one feature.</strong> Product writes what users need and builds a clickable prototype. Tech writes how it will be built. They're kept in separate files.</li>
+      <li><strong>Every change is proposed, checked and approved</strong> before it counts. A robot in GitLab blocks changes that skip a step or lack the right approval.</li>
+      <li><strong>The work is split into small tickets</strong> that live next to the spec, so you can always see how far a feature has got.</li>
+      <li><strong>A simple internal website</strong> shows all of this to everyone, with no Git knowledge needed.</li>
+      <li><strong>We roll out in five phases.</strong> We're in phase 1, the safety checks, and two of its eleven tasks are already built.</li>
+    </ol>
+  </div>
+
+  <div class="meta">Based on the agreed kejar-lab design (v1, 12 Dec 2026) and ADR 0001. Owners: product lead (content); tech team (repository, checks, Claude skills, website).</div>
+</div>
+
+<!-- ============ 1. WHY ============ -->
+<section>
+  <div class="eyebrow">1 · Why</div>
+  <h2>What's wrong today, and what changes</h2>
+  <p class="lede">Notion worked when people read specs. Now Claude Code helps write and build them, and Notion gets in the way.</p>
+
+  <table style="margin-top:5mm">
+    <tr><th style="width:34%">Today, in Notion</th><th>With kejar-lab</th></tr>
+    <tr><td>Claude can't easily read or update the spec, so people copy and paste.</td><td>Specs are plain text files. Claude reads and writes them directly, on both the product side and the tech side.</td></tr>
+    <tr><td>"Approved" is a feeling. Nobody can say exactly which version was approved, or by whom.</td><td>Approval is a recorded click in GitLab, tied to an exact version of the file.</td></tr>
+    <tr><td>Specs and the code drift apart. Edits after approval go unnoticed.</td><td>Changes after approval are flagged, and the people building that feature are told.</td></tr>
+    <tr><td>One spec per user story, so a feature is scattered over many pages.</td><td>One spec per feature. User stories are a list inside it.</td></tr>
+    <tr><td>Progress lives in people's heads or in a separate board.</td><td>Tickets live next to the spec, and the website shows how far each feature has got.</td></tr>
+  </table>
+
+  <h3>The big picture</h3>
+  <figure>
+    <svg viewBox="0 0 720 300" role="img" aria-label="Product team and developers both work on the kejar-lab project through automatic checks; the website shows it to everyone.">
+      <defs>
+        <marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5b6676"/></marker>
+      </defs>
+      <!-- Product -->
+      <rect x="10" y="40" width="170" height="96" rx="12" fill="#efe8fc" stroke="#7a4fd6"/>
+      <text x="95" y="72" text-anchor="middle" font-size="15" font-weight="700" fill="#7a4fd6">Product team</text>
+      <text x="95" y="94" text-anchor="middle" font-size="11.5" fill="#1c2430">+ Claude Code</text>
+      <text x="95" y="116" text-anchor="middle" font-size="11" fill="#5b6676">writes specs, prototypes</text>
+      <!-- Devs -->
+      <rect x="540" y="40" width="170" height="96" rx="12" fill="#e2f3f0" stroke="#1f7a6d"/>
+      <text x="625" y="72" text-anchor="middle" font-size="15" font-weight="700" fill="#1f7a6d">Developers</text>
+      <text x="625" y="94" text-anchor="middle" font-size="11.5" fill="#1c2430">+ Claude Code</text>
+      <text x="625" y="116" text-anchor="middle" font-size="11" fill="#5b6676">write eng plan, build code</text>
+      <!-- Repo -->
+      <rect x="250" y="20" width="220" height="136" rx="14" fill="#f4f6f9" stroke="#1c2430" stroke-width="1.5"/>
+      <text x="360" y="50" text-anchor="middle" font-size="16" font-weight="700" fill="#1c2430">kejar-lab</text>
+      <text x="360" y="68" text-anchor="middle" font-size="10.5" fill="#5b6676">one GitLab project</text>
+      <rect x="270" y="80" width="180" height="22" rx="5" fill="#fff" stroke="#d9dee6"/>
+      <text x="360" y="95" text-anchor="middle" font-size="10.5" fill="#1c2430">specs · prototypes · eng plans</text>
+      <rect x="270" y="108" width="180" height="22" rx="5" fill="#fff" stroke="#d9dee6"/>
+      <text x="360" y="123" text-anchor="middle" font-size="10.5" fill="#1c2430">glossary · decisions</text>
+      <text x="360" y="146" text-anchor="middle" font-size="10" fill="#5b6676">+ tickets for each feature</text>
+      <!-- Gates -->
+      <rect x="196" y="64" width="38" height="48" rx="6" fill="#fbe5e3" stroke="#b3261e"/>
+      <text x="215" y="85" text-anchor="middle" font-size="16">🔒</text>
+      <text x="215" y="103" text-anchor="middle" font-size="8.5" font-weight="700" fill="#b3261e">checks</text>
+      <rect x="486" y="64" width="38" height="48" rx="6" fill="#fbe5e3" stroke="#b3261e"/>
+      <text x="505" y="85" text-anchor="middle" font-size="16">🔒</text>
+      <text x="505" y="103" text-anchor="middle" font-size="8.5" font-weight="700" fill="#b3261e">checks</text>
+      <line x1="180" y1="88" x2="194" y2="88" stroke="#5b6676" stroke-width="1.6" marker-end="url(#a1)"/>
+      <line x1="234" y1="88" x2="248" y2="88" stroke="#5b6676" stroke-width="1.6" marker-end="url(#a1)"/>
+      <line x1="540" y1="88" x2="526" y2="88" stroke="#5b6676" stroke-width="1.6" marker-end="url(#a1)"/>
+      <line x1="486" y1="88" x2="472" y2="88" stroke="#5b6676" stroke-width="1.6" marker-end="url(#a1)"/>
+      <!-- Code repos -->
+      <rect x="560" y="196" width="150" height="64" rx="10" fill="#fff" stroke="#1f7a6d" stroke-dasharray="4 3"/>
+      <text x="635" y="222" text-anchor="middle" font-size="12" font-weight="700" fill="#1f7a6d">Code repos</text>
+      <text x="635" y="241" text-anchor="middle" font-size="10" fill="#5b6676">api, matrikulasi, …</text>
+      <line x1="625" y1="136" x2="630" y2="194" stroke="#5b6676" stroke-width="1.6" marker-end="url(#a1)"/>
+      <!-- Website -->
+      <rect x="250" y="196" width="220" height="64" rx="12" fill="#e4ecfa" stroke="#2f5fb3"/>
+      <text x="360" y="222" text-anchor="middle" font-size="13" font-weight="700" fill="#2f5fb3">Internal website</text>
+      <text x="360" y="241" text-anchor="middle" font-size="10.5" fill="#1c2430">read-only · for everyone</text>
+      <line x1="360" y1="156" x2="360" y2="194" stroke="#5b6676" stroke-width="1.6" marker-end="url(#a1)"/>
+      <text x="370" y="180" font-size="10" fill="#5b6676">rebuilt on every change</text>
+      <text x="10" y="232" font-size="10.5" fill="#5b6676">Everyone else (managers, CS,</text>
+      <text x="10" y="248" font-size="10.5" fill="#5b6676">new joiners) reads here →</text>
+      <text x="10" y="290" font-size="10" fill="#5b6676">🔒 = automatic checks + approval rules. Nothing reaches the shared version without passing them.</text>
+    </svg>
+    <figcaption>Figure 1. Both teams work on the same files, through the same checks. The website is a window onto those files, not a separate copy.</figcaption>
+  </figure>
+
+  <div class="note"><strong>Two words used in this document.</strong> A <strong>merge request</strong> is a proposed change that others review before it goes in. <strong>main</strong> is the official, agreed version of everything. Nothing reaches main without a merge request.</div>
+</section>
+
+<!-- ============ 2. JOURNEY ============ -->
+<section>
+  <div class="eyebrow">2 · How a feature travels</div>
+  <h2>From idea to release, in eight steps</h2>
+  <p class="lede">Each step has one owner and a clear result you can point to. Claude Code helps at every step through shared "skills", ready-made commands named in each step.</p>
+
+  <figure>
+    <div class="journey">
+      <div class="row-label">Product decides what to build</div>
+      <div class="step s-product"><div class="n">STEP 1</div><div class="t">Agree on behavior</div><div class="d">Claude asks tough questions until the idea is clear. New terms go into the shared glossary.</div><div class="who"><span class="pill p-product">Product</span></div></div>
+      <div class="step s-product"><div class="n">STEP 2</div><div class="t">Write the spec</div><div class="d">The problem, the solution, user stories and what's out of scope, written in Indonesian. Starts as <em>draft</em>.</div><div class="who"><span class="pill p-product">Product</span></div></div>
+      <div class="step s-product"><div class="n">STEP 3</div><div class="t">Prototype &amp; test</div><div class="d">A clickable page in Kejar's own design style, shown to real users.</div><div class="who"><span class="pill p-product">Product</span></div></div>
+      <div class="step s-lead"><div class="n">STEP 4</div><div class="t">Approve</div><div class="d">The product lead approves the merge request. A picture of every prototype screen is saved as a record.</div><div class="who"><span class="pill p-lead">Product lead</span></div></div>
+
+      <div class="row-label" style="margin-top:3mm">Tech decides how, then builds it</div>
+      <div class="step s-tech"><div class="n">STEP 5</div><div class="t">Engineering plan</div><div class="d">Written in English, from the real code: the design, the testing approach and the API contract.</div><div class="who"><span class="pill p-tech">Developer</span></div></div>
+      <div class="step s-tech"><div class="n">STEP 6</div><div class="t">Split into tickets</div><div class="d">Small end-to-end slices, each one testable on its own, stored next to the spec.</div><div class="who"><span class="pill p-tech">Developer</span></div></div>
+      <div class="step s-tech"><div class="n">STEP 7</div><div class="t">Build</div><div class="d">Code changes in the code repos. Each one closes its ticket automatically.</div><div class="who"><span class="pill p-tech">Developer</span></div></div>
+      <div class="step s-manager"><div class="n">STEP 8</div><div class="t">Release</div><div class="d">A one-line change moves the feature to staging, then internal, then public.</div><div class="who"><span class="pill p-manager">Tech &amp; product manager</span></div></div>
+    </div>
+    <figcaption>Figure 2. Steps 1–4 are product's half, steps 5–8 are tech's. The handover happens at approval, never before.</figcaption>
+  </figure>
+
+  <table>
+    <tr><th>Step</th><th>Claude Code skill</th><th>What it does for you</th></tr>
+    <tr><td>1</td><td><code>/grill-with-docs</code></td><td>Interviews you against the glossary and past decisions, and updates them as you go</td></tr>
+    <tr><td>2</td><td><code>/to-spec</code></td><td>Writes the spec file with the next free number and the correct header</td></tr>
+    <tr><td>3</td><td><code>/prototype</code></td><td>Builds a one-page prototype with a switcher for each screen state (empty, full, error, …)</td></tr>
+    <tr><td>5</td><td><code>/to-eng</code></td><td>Writes the engineering plan by reading the real code</td></tr>
+    <tr><td>6</td><td><code>/to-tickets</code></td><td>Creates the tickets and sub-tasks with the right labels</td></tr>
+    <tr><td>7</td><td><code>/implement</code>, <code>/implement-spec</code></td><td>Builds one ticket, or all of a spec's tickets, test-first where it fits</td></tr>
+  </table>
+</section>
+
+<!-- ============ 3. A SPEC ============ -->
+<section>
+  <div class="eyebrow">3 · What a spec looks like</div>
+  <h2>One feature = one folder with three parts</h2>
+  <p class="lede">Product and tech each own their own file, so a developer's edit never counts as changing what product approved.</p>
+
+  <figure>
+    <div class="code" style="margin-bottom:3mm">content/specs/<strong>001-pemilihan-siswa-jadwal</strong>/      ← number + short name, the number never changes</div>
+    <div class="folder">
+      <div class="file" style="border-top:4px solid var(--product)">
+        <div class="name">prd.md</div>
+        <div class="what">What and why. Written by product, in Indonesian.</div>
+        <ul><li>Problem</li><li>Solution</li><li>User stories (numbered)</li><li>Out of scope</li></ul>
+        <span class="pill p-product">Product owns</span>
+      </div>
+      <div class="file" style="border-top:4px solid var(--product)">
+        <div class="name">prototype/</div>
+        <div class="what">A clickable page using Kejar's real design styles.</div>
+        <ul><li>State switcher: empty, some, all, error…</li><li>Screenshots saved at approval as the record</li></ul>
+        <span class="pill p-product">Product owns</span>
+      </div>
+      <div class="file" style="border-top:4px solid var(--tech)">
+        <div class="name">eng.md</div>
+        <div class="what">How. Written by developers, in English.</div>
+        <ul><li>Implementation decisions</li><li>Testing decisions</li><li>API contract, agreed before coding</li></ul>
+        <span class="pill p-tech">Tech owns</span>
+      </div>
+    </div>
+    <figcaption>Figure 3. The folder for spec 001, the pilot feature.</figcaption>
+  </figure>
+
+  <div class="two">
+    <div>
+      <h3>The header at the top of every spec</h3>
+      <div class="code">id: 001
+title: Memilih siswa untuk jadwal
+initiative: penjadwalan-siswa
+status: draft
+owner: product-lead-username
+repos: [matrikulasi, api]</div>
+      <p style="font-size:9pt;color:var(--muted);margin-top:2mm">Six fields, no more. Who approved it and when isn't typed here: GitLab already records it, so it can't be wrong.</p>
+    </div>
+    <div>
+      <h3>Shared files</h3>
+      <ul>
+        <li><strong>Glossary</strong> (<code>CONTEXT.md</code>): one meaning for each word, like Guru, Siswa and Wali. Domain terms stay in Indonesian, with an English gloss.</li>
+        <li><strong>Decisions</strong> (<code>adr/</code>): choices that are hard to undo, and why we made them.</li>
+      </ul>
+      <h3>Changing an approved spec</h3>
+      <ul>
+        <li><strong>Changing how an existing story works</strong> is an amendment. It needs the product lead's approval and a list of affected tickets, and those tickets are notified.</li>
+        <li><strong>Adding a new user story</strong> means a new spec, linked from the old one.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4. LIFECYCLE ============ -->
+<section>
+  <div class="eyebrow">4 · The life of a spec</div>
+  <h2>Stages only move forward, one at a time</h2>
+  <p class="lede">The stage is written in the spec's header. Each move is a small merge request approved by the right person, and the robot refuses skips.</p>
+
+  <figure>
+    <svg viewBox="0 0 722 230" role="img" aria-label="Spec stages: draft, in review, approved, in development (automatic), staging, internal, public.">
+      <defs>
+        <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5b6676"/></marker>
+        <marker id="a2r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c2571a"/></marker>
+      </defs>
+      <!-- back arrow in-review → draft -->
+      <path d="M157,58 C150,14 62,14 55,56" fill="none" stroke="#c2571a" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#a2r)"/>
+      <text x="106" y="16" text-anchor="middle" font-size="10" fill="#c2571a">sent back for rework</text>
+
+      <g font-size="12" font-weight="700" text-anchor="middle">
+        <rect x="10"  y="60" width="90" height="46" rx="10" fill="#efe8fc" stroke="#7a4fd6"/><text x="55"  y="88" fill="#7a4fd6">draft</text>
+        <rect x="112" y="60" width="90" height="46" rx="10" fill="#efe8fc" stroke="#7a4fd6"/><text x="157" y="88" fill="#7a4fd6">in review</text>
+        <rect x="214" y="60" width="90" height="46" rx="10" fill="#fcebdf" stroke="#c2571a" stroke-width="2"/><text x="259" y="88" fill="#c2571a">approved</text>
+        <rect x="316" y="60" width="90" height="46" rx="10" fill="#fff" stroke="#1f7a6d" stroke-dasharray="4 3"/><text x="361" y="82" fill="#1f7a6d">in</text><text x="361" y="97" fill="#1f7a6d">development</text>
+        <rect x="418" y="60" width="90" height="46" rx="10" fill="#e4ecfa" stroke="#2f5fb3"/><text x="463" y="88" fill="#2f5fb3">staging</text>
+        <rect x="520" y="60" width="90" height="46" rx="10" fill="#e4ecfa" stroke="#2f5fb3"/><text x="565" y="88" fill="#2f5fb3">internal</text>
+        <rect x="622" y="60" width="90" height="46" rx="10" fill="#e6f2e6" stroke="#2e7d32"/><text x="667" y="88" fill="#2e7d32">public</text>
+      </g>
+      <g stroke="#5b6676" stroke-width="1.6">
+        <line x1="100" y1="83" x2="110" y2="83" marker-end="url(#a2)"/>
+        <line x1="202" y1="83" x2="212" y2="83" marker-end="url(#a2)"/>
+        <line x1="304" y1="83" x2="314" y2="83" marker-end="url(#a2)"/>
+        <line x1="406" y1="83" x2="416" y2="83" marker-end="url(#a2)"/>
+        <line x1="508" y1="83" x2="518" y2="83" marker-end="url(#a2)"/>
+        <line x1="610" y1="83" x2="620" y2="83" marker-end="url(#a2)"/>
+      </g>
+      <!-- who -->
+      <g font-size="10" text-anchor="middle" fill="#5b6676">
+        <text x="106" y="128">Product</text>
+        <text x="106" y="142">opens for review</text>
+        <text x="259" y="128" fill="#c2571a" font-weight="700">Product lead</text>
+        <text x="259" y="142">approves</text>
+        <text x="361" y="128" fill="#1f7a6d" font-weight="700">Automatic</text>
+        <text x="361" y="142">tickets being worked on</text>
+        <text x="565" y="128" fill="#2f5fb3" font-weight="700">Tech &amp; product manager</text>
+        <text x="565" y="142">one small change per stage</text>
+      </g>
+      <!-- locked band -->
+      <rect x="214" y="160" width="498" height="30" rx="8" fill="#fbe5e3"/>
+      <text x="463" y="179" text-anchor="middle" font-size="10.5" fill="#b3261e" font-weight="600">🔒 From approval on, a spec can't move back or be deleted. Changes become tracked amendments.</text>
+      <rect x="10" y="160" width="192" height="30" rx="8" fill="#f4f6f9"/>
+      <text x="106" y="179" text-anchor="middle" font-size="10.5" fill="#5b6676">Free to edit, return or delete</text>
+      <text x="10" y="218" font-size="10" fill="#5b6676">Dashed box: "in development" is never typed. It's worked out from the tickets, so it can't go stale.</text>
+    </svg>
+    <figcaption>Figure 4. The life of a spec. A new spec starts at draft (or straight at in review).</figcaption>
+  </figure>
+
+  <h3>What the robot refuses</h3>
+  <table>
+    <tr><th style="width:42%">Someone tries to…</th><th>What happens</th></tr>
+    <tr><td>Jump from <em>draft</em> straight to <em>public</em></td><td>Blocked: "that skips a stage; the only allowed next status is in-review"</td></tr>
+    <tr><td>Move an <em>approved</em> spec back to <em>draft</em></td><td>Blocked: "a spec that is approved can't move back"</td></tr>
+    <tr><td>Delete a spec that is already approved</td><td>Blocked: approved specs are permanent records</td></tr>
+    <tr><td>Type <em>in-development</em> by hand</td><td>Blocked: that stage comes from the tickets</td></tr>
+    <tr><td>Rename the folder but keep its number</td><td>Allowed: specs are matched by number</td></tr>
+  </table>
+</section>
+
+<!-- ============ 5. CHECKS ============ -->
+<section>
+  <div class="eyebrow">5 · The safety checks</div>
+  <h2>A robot reviewer on every change</h2>
+  <p class="lede">Our GitLab plan (Free) can't force "this needs the product lead's approval" on its own. So we add a small automatic job that checks it, and GitLab won't merge while any job fails.</p>
+
+  <figure>
+    <svg viewBox="0 0 722 250" role="img" aria-label="A proposed change runs through automatic checks and an approval check; if all pass it is merged, otherwise it is blocked.">
+      <defs>
+        <marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5b6676"/></marker>
+      </defs>
+      <rect x="10" y="40" width="130" height="90" rx="12" fill="#f4f6f9" stroke="#1c2430"/>
+      <text x="75" y="76" text-anchor="middle" font-size="13" font-weight="700" fill="#1c2430">Proposed</text>
+      <text x="75" y="93" text-anchor="middle" font-size="13" font-weight="700" fill="#1c2430">change</text>
+      <text x="75" y="112" text-anchor="middle" font-size="10" fill="#5b6676">(merge request)</text>
+
+      <rect x="170" y="10" width="250" height="150" rx="12" fill="#fff" stroke="#d9dee6"/>
+      <text x="295" y="32" text-anchor="middle" font-size="12" font-weight="700" fill="#1c2430">1 · Is it well-formed?</text>
+      <g font-size="10.5" fill="#1c2430">
+        <text x="186" y="56">✓ Spec header complete and correct</text>
+        <text x="186" y="76">✓ Stage moves one step at a time</text>
+        <text x="186" y="96">✓ Spec number not already taken</text>
+        <text x="186" y="116">✓ Amendments list affected tickets</text>
+        <text x="186" y="136">✓ Robot's own tests pass</text>
+      </g>
+
+      <rect x="450" y="10" width="140" height="150" rx="12" fill="#fcebdf" stroke="#c2571a"/>
+      <text x="520" y="32" text-anchor="middle" font-size="12" font-weight="700" fill="#c2571a">2 · Right people</text>
+      <text x="520" y="47" text-anchor="middle" font-size="12" font-weight="700" fill="#c2571a">approved?</text>
+      <text x="520" y="72" text-anchor="middle" font-size="10" fill="#1c2430">Looks at which</text>
+      <text x="520" y="86" text-anchor="middle" font-size="10" fill="#1c2430">files changed,</text>
+      <text x="520" y="100" text-anchor="middle" font-size="10" fill="#1c2430">then who must approve</text>
+      <text x="520" y="124" text-anchor="middle" font-size="9.5" fill="#5b6676">Approving your own</text>
+      <text x="520" y="137" text-anchor="middle" font-size="9.5" fill="#5b6676">change doesn't count</text>
+
+      <rect x="620" y="40" width="92" height="90" rx="12" fill="#e6f2e6" stroke="#2e7d32"/>
+      <text x="666" y="80" text-anchor="middle" font-size="13" font-weight="700" fill="#2e7d32">Merged</text>
+      <text x="666" y="97" text-anchor="middle" font-size="10" fill="#2e7d32">into main</text>
+
+      <g stroke="#5b6676" stroke-width="1.6">
+        <line x1="140" y1="85" x2="168" y2="85" marker-end="url(#a3)"/>
+        <line x1="420" y1="85" x2="448" y2="85" marker-end="url(#a3)"/>
+        <line x1="590" y1="85" x2="618" y2="85" marker-end="url(#a3)"/>
+        <line x1="295" y1="160" x2="295" y2="190" marker-end="url(#a3)"/>
+        <line x1="520" y1="160" x2="520" y2="190" marker-end="url(#a3)"/>
+      </g>
+
+      <rect x="170" y="192" width="420" height="44" rx="10" fill="#fbe5e3" stroke="#b3261e"/>
+      <text x="380" y="212" text-anchor="middle" font-size="12" font-weight="700" fill="#b3261e">Blocked: the robot says exactly what's wrong, in plain words</text>
+      <text x="380" y="228" text-anchor="middle" font-size="10" fill="#1c2430">Fix it, push again, and the checks run again</text>
+      <path d="M170,214 C100,214 75,190 75,132" fill="none" stroke="#b3261e" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#a3)"/>
+    </svg>
+    <figcaption>Figure 5. Every merge request takes this path. There's no shortcut: nobody can change main directly.</figcaption>
+  </figure>
+
+  <h3>Who must approve what</h3>
+  <table>
+    <tr><th style="width:52%">If the change touches…</th><th>It needs approval from</th></tr>
+    <tr><td>A draft spec or its prototype</td><td>Nobody. Drafts are free to change.</td></tr>
+    <tr><td>A spec moving to <em>approved</em></td><td><span class="pill p-lead">Product lead</span></td></tr>
+    <tr><td>An approved spec or its prototype (an amendment)</td><td><span class="pill p-lead">Product lead</span>, plus a list of affected tickets</td></tr>
+    <tr><td>The engineering plan (<code>eng.md</code>)</td><td><span class="pill p-tech">Any tech team member</span></td></tr>
+    <tr><td>A release stage (staging, internal, public)</td><td><span class="pill p-manager">Tech &amp; product manager</span></td></tr>
+    <tr><td>Glossary, decisions, skills, or the rules themselves</td><td><span class="pill p-product">One product</span> + <span class="pill p-tech">one tech</span></td></tr>
+  </table>
+  <p style="font-size:9pt;color:var(--muted);margin-top:3mm">Why both teams can merge: if only product could merge, they'd be signing off technical changes they can't judge. The robot makes sure the right person approved each part, whoever presses the button.</p>
+</section>
+
+<!-- ============ 6. TICKETS ============ -->
+<section>
+  <div class="eyebrow">6 · From spec to code</div>
+  <h2>Small slices that each work end to end</h2>
+  <p class="lede">An approved spec is cut into "slices". Each slice is a thin piece of the feature that works from the screen to the database, so it can be tested and shown on its own.</p>
+
+  <figure>
+    <svg viewBox="0 0 722 290" role="img" aria-label="A spec splits into slices; a slice that crosses repos has one sub-task per repo, with the API first.">
+      <defs>
+        <marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5b6676"/></marker>
+      </defs>
+      <rect x="236" y="10" width="250" height="54" rx="12" fill="#efe8fc" stroke="#7a4fd6"/>
+      <text x="361" y="34" text-anchor="middle" font-size="13" font-weight="700" fill="#7a4fd6">Spec 001</text>
+      <text x="361" y="52" text-anchor="middle" font-size="10.5" fill="#1c2430">Memilih siswa untuk jadwal</text>
+
+      <g stroke="#5b6676" stroke-width="1.5" fill="none">
+        <path d="M361,64 L361,82 L110,82 L110,100" marker-end="url(#a4)"/>
+        <path d="M361,82 L361,100" marker-end="url(#a4)"/>
+        <path d="M361,82 L612,82 L612,100" marker-end="url(#a4)"/>
+      </g>
+
+      <rect x="20" y="102" width="180" height="58" rx="10" fill="#fff" stroke="#1f7a6d"/>
+      <text x="110" y="126" text-anchor="middle" font-size="12" font-weight="700" fill="#1f7a6d">Slice A</text>
+      <text x="110" y="144" text-anchor="middle" font-size="10" fill="#5b6676">one repo → one ticket</text>
+
+      <rect x="246" y="102" width="230" height="58" rx="10" fill="#e2f3f0" stroke="#1f7a6d" stroke-width="2"/>
+      <text x="361" y="126" text-anchor="middle" font-size="12" font-weight="700" fill="#1f7a6d">Slice B</text>
+      <text x="361" y="144" text-anchor="middle" font-size="10" fill="#1c2430">touches 2 repos → sub-tasks</text>
+
+      <rect x="522" y="102" width="180" height="58" rx="10" fill="#fff" stroke="#1f7a6d"/>
+      <text x="612" y="126" text-anchor="middle" font-size="12" font-weight="700" fill="#1f7a6d">Slice C</text>
+      <text x="612" y="144" text-anchor="middle" font-size="10" fill="#5b6676">…</text>
+
+      <g stroke="#5b6676" stroke-width="1.5" fill="none">
+        <path d="M361,160 L361,174 L276,174 L276,190" marker-end="url(#a4)"/>
+        <path d="M361,174 L446,174 L446,190" marker-end="url(#a4)"/>
+      </g>
+      <rect x="206" y="192" width="140" height="48" rx="8" fill="#fff" stroke="#1f7a6d"/>
+      <text x="276" y="212" text-anchor="middle" font-size="11" font-weight="700" fill="#1c2430">① api task</text>
+      <text x="276" y="229" text-anchor="middle" font-size="9.5" fill="#5b6676">merges first</text>
+      <rect x="376" y="192" width="140" height="48" rx="8" fill="#fff" stroke="#1f7a6d"/>
+      <text x="446" y="212" text-anchor="middle" font-size="11" font-weight="700" fill="#1c2430">② matrikulasi task</text>
+      <text x="446" y="229" text-anchor="middle" font-size="9.5" fill="#5b6676">starts against a mock</text>
+      <line x1="346" y1="216" x2="374" y2="216" stroke="#5b6676" stroke-width="1.5" marker-end="url(#a4)"/>
+
+      <rect x="206" y="252" width="310" height="28" rx="8" fill="#e6f2e6"/>
+      <text x="361" y="270" text-anchor="middle" font-size="10.5" fill="#2e7d32" font-weight="600">Slice closed only after it's tested end to end</text>
+    </svg>
+    <figcaption>Figure 6. Tickets live in kejar-lab, next to the spec, not scattered across code repos.</figcaption>
+  </figure>
+
+  <h3>Rules for slices that cross repos</h3>
+  <ol>
+    <li><strong>Agree the API contract first,</strong> in the engineering plan, so front-end work can start against a stand-in (a "mock").</li>
+    <li><strong>API changes merge first, and only add things.</strong> They never break what's already there.</li>
+    <li><strong>Each code change closes its own sub-task.</strong> The slice closes only once the whole thing has been checked end to end.</li>
+  </ol>
+</section>
+
+<!-- ============ 7. ROLLOUT ============ -->
+<section>
+  <div class="eyebrow">7 · The rollout</div>
+  <h2>Five phases. We're in phase 1.</h2>
+  <p class="lede">We build the safety rails first, then the tools, then try it for real on one feature, and only then build the website around what we learned.</p>
+
+  <figure>
+    <svg viewBox="0 0 722 190" role="img" aria-label="Five phases: repo and checks (current), Claude skills, pilot spec 001, website, retro.">
+      <defs>
+        <marker id="a5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5b6676"/></marker>
+      </defs>
+      <line x1="20" y1="70" x2="702" y2="70" stroke="#d9dee6" stroke-width="4"/>
+      <g text-anchor="middle">
+        <circle cx="75" cy="70" r="20" fill="#c2571a"/><text x="75" y="76" font-size="15" font-weight="700" fill="#fff">1</text>
+        <circle cx="218" cy="70" r="18" fill="#fff" stroke="#5b6676" stroke-width="2"/><text x="218" y="76" font-size="14" font-weight="700" fill="#5b6676">2</text>
+        <circle cx="361" cy="70" r="18" fill="#fff" stroke="#5b6676" stroke-width="2"/><text x="361" y="76" font-size="14" font-weight="700" fill="#5b6676">3</text>
+        <circle cx="504" cy="70" r="18" fill="#fff" stroke="#5b6676" stroke-width="2"/><text x="504" y="76" font-size="14" font-weight="700" fill="#5b6676">4</text>
+        <circle cx="647" cy="70" r="18" fill="#fff" stroke="#5b6676" stroke-width="2"/><text x="647" y="76" font-size="14" font-weight="700" fill="#5b6676">5</text>
+
+        <rect x="35" y="12" width="80" height="22" rx="11" fill="#c2571a"/><text x="75" y="27" font-size="10" font-weight="700" fill="#fff">WE ARE HERE</text>
+
+        <text x="75" y="112" font-size="12" font-weight="700" fill="#1c2430">Repo + checks</text>
+        <text x="75" y="129" font-size="9.5" fill="#5b6676">layout, protected main,</text>
+        <text x="75" y="142" font-size="9.5" fill="#5b6676">the robot reviewer</text>
+        <text x="75" y="164" font-size="9" fill="#1f7a6d" font-weight="700">TECH</text>
+
+        <text x="218" y="112" font-size="12" font-weight="700" fill="#1c2430">Claude skills</text>
+        <text x="218" y="129" font-size="9.5" fill="#5b6676">the six shared</text>
+        <text x="218" y="142" font-size="9.5" fill="#5b6676">commands</text>
+        <text x="218" y="164" font-size="9" fill="#1f7a6d" font-weight="700">TECH</text>
+
+        <text x="361" y="112" font-size="12" font-weight="700" fill="#1c2430">Pilot: spec 001</text>
+        <text x="361" y="129" font-size="9.5" fill="#5b6676">"Pemilihan siswa untuk</text>
+        <text x="361" y="142" font-size="9.5" fill="#5b6676">jadwal", end to end</text>
+        <text x="361" y="164" font-size="9" fill="#c2571a" font-weight="700">PRODUCT LEAD</text>
+
+        <text x="504" y="112" font-size="12" font-weight="700" fill="#1c2430">Website</text>
+        <text x="504" y="129" font-size="9.5" fill="#5b6676">spec list, spec pages,</text>
+        <text x="504" y="142" font-size="9.5" fill="#5b6676">glossary, search</text>
+        <text x="504" y="164" font-size="9" fill="#1f7a6d" font-weight="700">TECH</text>
+
+        <text x="647" y="112" font-size="12" font-weight="700" fill="#1c2430">Retro</text>
+        <text x="647" y="129" font-size="9.5" fill="#5b6676">fix rules that don't</text>
+        <text x="647" y="142" font-size="9.5" fill="#5b6676">match real practice</text>
+        <text x="647" y="164" font-size="9" fill="#5b6676" font-weight="700">BOTH</text>
+      </g>
+    </svg>
+    <figcaption>Figure 7. Each phase has a clear "done": e.g. phase 2 is done when a product person can write a spec and prototype without help.</figcaption>
+  </figure>
+
+  <table>
+    <tr><th style="width:18%">Phase</th><th>Done when…</th></tr>
+    <tr><td>1 · Repo + checks</td><td>A test spec change is correctly blocked, then allowed once it's fixed and approved</td></tr>
+    <tr><td>2 · Skills</td><td>A product person runs <code>/to-spec</code> then <code>/prototype</code> without help</td></tr>
+    <tr><td>3 · Pilot</td><td>One cross-repo slice of spec 001 is merged and verified, and every check has fired for real</td></tr>
+    <tr><td>4 · Website</td><td>The product lead follows spec 001's progress on the site</td></tr>
+    <tr><td>5 · Retro</td><td>Rules are revised, and spec 002 starts</td></tr>
+  </table>
+</section>
+
+<section>
+  <div class="eyebrow">7 · The rollout, continued</div>
+  <h2>Phase 1, task by task</h2>
+  <p class="lede">Eleven tasks. Eight are code a developer can build with Claude. Three need people: GitLab admin rights, or the team running a test.</p>
+
+  <div class="issues" style="margin-top:4mm">
+    <div class="issue"><span class="num">01</span><span class="ttl">Create the GitLab project and lock main</span><span class="pill p-wait">Waiting: group owner</span></div>
+    <div class="issue"><span class="num">07</span><span class="ttl">Approval rules for shared files</span><span class="pill p-todo">To do</span></div>
+    <div class="issue"><span class="num">02</span><span class="ttl">Repo layout + spec header check</span><span class="pill p-ok">Built, needs 01</span></div>
+    <div class="issue"><span class="num">08</span><span class="ttl">Amendment check</span><span class="pill p-todo">To do</span></div>
+    <div class="issue"><span class="num">03</span><span class="ttl">Stage moves one step at a time</span><span class="pill p-ok">Built, needs 01</span></div>
+    <div class="issue"><span class="num">09</span><span class="ttl">Notify tickets when a spec is amended</span><span class="pill p-todo">To do</span></div>
+    <div class="issue"><span class="num">04</span><span class="ttl">No two specs with the same number</span><span class="pill p-todo">To do · next</span></div>
+    <div class="issue"><span class="num">10</span><span class="ttl">Re-run checks when someone approves</span><span class="pill p-wait">Needs admin</span></div>
+    <div class="issue"><span class="num">05</span><span class="ttl">Approval check: eng plan needs tech</span><span class="pill p-todo">To do</span></div>
+    <div class="issue"><span class="num">11</span><span class="ttl">Dry run and sign-off of phase 1</span><span class="pill p-wait">Needs people</span></div>
+    <div class="issue"><span class="num">06</span><span class="ttl">Approval check: stage changes</span><span class="pill p-todo">To do</span></div>
+    <div class="issue"></div>
+  </div>
+
+  <h3>What's already built (tasks 02 and 03)</h3>
+  <ul>
+    <li>The folder layout, the empty glossary and a README that explains it all.</li>
+    <li>The spec header check: it catches missing fields, wrong stage names, a hand-typed "in development", and a number that doesn't match the folder.</li>
+    <li>The stage check: it blocks skipped stages, backward moves and deleting approved specs.</li>
+    <li>115 automatic tests prove the rules work, including tests against a real Git history.</li>
+  </ul>
+  <div class="note" style="margin-top:3mm">Tasks 02 and 03 work on a laptop today. They can't be proven on GitLab until task 01 creates the project.</div>
+
+  <h3>What we need from you</h3>
+  <table>
+    <tr><th style="width:36%">Decision or action</th><th>Why it matters</th></tr>
+    <tr><td><strong>Confirm GitLab as the home</strong><br><span style="font-size:8.5pt;color:var(--muted)">(GitHub is still being weighed)</span></td><td>The recommendation is GitLab: the code already lives there and it's easier to maintain. If we pick GitHub, tasks 01 and 05–10 have to be re-planned. We'll revisit this at the retro.</td></tr>
+    <tr><td><strong>A GitLab group owner for task 01</strong></td><td>Only an owner can create the project, lock main, add both teams and create the robot's access key. Everything else waits on this.</td></tr>
+    <tr><td><strong>Names for the approver groups</strong></td><td>The product lead, the tech team members, and the tech &amp; product manager. The robot needs their GitLab usernames.</td></tr>
+    <tr><td><strong>Versioned design styles from the Pixels team</strong> (later)</td><td>So an approved prototype keeps its look even when the design system changes. Until then, the screenshots taken at approval are the record.</td></tr>
+  </table>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,69 @@
+# kejar-lab
+
+Kejar's internal home for specs: what we build and why. It replaces Notion. Product and tech write here, and approvals happen in merge requests. The full design is in [`docs/design.md`](docs/design.md).
+
+## Layout
+
+```
+content/                 ← what the team writes (the site renders this later)
+├── CONTEXT.md           ← shared glossary, grows as specs need it
+├── adr/                 ← hard-to-reverse decisions
+└── specs/
+    └── NNN-slug/        ← one spec = one feature, e.g. 001-pemilihan-siswa-jadwal
+        ├── prd.md       ← product, Indonesian; starts with the frontmatter below
+        ├── eng.md       ← dev, English
+        └── prototype/   ← standalone HTML prototype
+docs/                    ← about kejar-lab itself: design, ADRs, build issues
+ci/                      ← CI scripts (TypeScript, run with Bun) and their unit tests
+.gitlab-ci.yml           ← the pipeline; "Pipelines must succeed" blocks merges on failure
+```
+
+## Spec frontmatter
+
+Every `content/specs/NNN-slug/prd.md` starts with:
+
+```yaml
+---
+id: 001                       # 3 digits, same as the folder's number
+title: Memilih siswa untuk jadwal
+initiative: penjadwalan-siswa # kebab-case
+status: draft                 # draft | in-review | approved | staging | internal | public
+owner: gitlab-username
+repos: [matrikulasi, api]     # at least one
+---
+```
+
+These six fields are the only ones allowed. `in-development` is never written: it is worked out from the spec's GitLab issues. Approvers, dates and history come from GitLab and git.
+
+## CI jobs
+
+| Job | Checks |
+|---|---|
+| `unit-tests` | type-check and `bun test` over `ci/` |
+| `frontmatter-check` | every spec's `prd.md` follows the contract above, and each `status` change is a legal move compared with `main` (see below) |
+
+## Working on CI scripts
+
+Needs [Bun](https://bun.sh) 1.4+.
+
+```sh
+bun install
+bun test                 # unit tests
+bun run typecheck
+bun run check            # run frontmatter-check against this repo
+```
+
+## Status changes
+
+`frontmatter-check` compares each spec with its version on `main`, matching specs by number, so renaming a slug is fine:
+
+```
+(new) → draft → in-review → approved → staging → internal → public
+                    ↘ draft (returned for rework)
+```
+
+- A new spec starts at `draft` or `in-review`.
+- Status moves one step at a time. Skipping stages fails, and so does moving backwards, except `in-review → draft`.
+- A spec that is `approved` or later on `main` can't be deleted.
+
+Run locally, the check compares with `origin/main`, or skips this part if there is none. Use `--base <ref>` to compare with another ref.

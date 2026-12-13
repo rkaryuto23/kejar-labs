@@ -1,0 +1,41 @@
+# kejar-lab CI. Scripts are TypeScript run with Bun (see ci/).
+# "Pipelines must succeed" is enabled on the project, so a failing job blocks the merge.
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+default:
+  image: oven/bun:1.4.2
+  interruptible: true
+  # The checks read main's version of each spec with git; the Bun image may not ship it.
+  before_script:
+    - command -v git >/dev/null || (apt-get update -qq && apt-get install -y -qq --no-install-recommends git ca-certificates >/dev/null)
+
+variables:
+  # Full history so the previous commit on main (CI_COMMIT_BEFORE_SHA) is always present.
+  # The repo is markdown, so this stays cheap.
+  GIT_DEPTH: "0"
+
+stages:
+  - test
+  - check
+
+unit-tests:
+  stage: test
+  script:
+    - bun install --frozen-lockfile
+    - bun run typecheck
+    - bun test
+
+frontmatter-check:
+  stage: check
+  needs: []
+  script:
+    # In an MR pipeline, compare with the target branch as it is now, not where the branch started.
+    - |
+      if [ -n "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" ]; then
+        git fetch --no-tags origin "+refs/heads/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME:refs/remotes/origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME"
+      fi
+    - bun ci/frontmatter-check.ts
