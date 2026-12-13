@@ -44,6 +44,7 @@ These six fields are the only ones allowed. `in-development` is never written: i
 | `frontmatter-check` | every spec's `prd.md` follows the contract above, and each `status` change is a legal move compared with `main` (see below) |
 | `spec-id-unique` | no two spec folders share a number, and a branch can't take a number that `main` gave to another spec after the branch started (see below) |
 | `amendment-check` | MR pipelines only: an MR that amends an approved spec gets the `amendment` label and must list its Affected issues (see below) |
+| `amendment-notify` | on `main` after an amendment MR merges: comments on each of its Affected issues, once |
 | `approval-gate` | MR pipelines only: the MR has approvals from every group its changes require (see below) |
 
 ## Working on CI scripts
@@ -103,4 +104,4 @@ Changing the `prd.md` text or `prototype/` of a spec that is already `approved` 
 - #15
 ```
 
-or, when the spec has no issues yet, the line `Affected issues: none`. Listed issues must exist in kejar-lab. The product lead must approve the MR (see Approvals).
+or, when the spec has no issues yet, the line `Affected issues: none`. Listed issues must exist in kejar-lab. The product lead must approve the MR (see Approvals). Once it merges, `amendment-notify` comments on each listed issue with the amended spec and a link to the MR, so whoever works on it (or their agent) sees the change. If that job fails, retry it: it never comments twice.

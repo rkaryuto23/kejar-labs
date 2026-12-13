@@ -99,3 +99,16 @@ amendment-check:
   script:
     - *fetch-target
     - *run-check
+
+# After an MR labelled `amendment` merges, comments on each of its Affected issues (issue 09).
+# Safe to retry: an issue that already has the notice for that MR is skipped.
+# Needs GITLAB_WRITE_TOKEN (api scope), like amendment-check.
+amendment-notify:
+  stage: check
+  needs: []
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  variables:
+    CHECK: ci/amendment-notify.ts
+  script:
+    - *run-check

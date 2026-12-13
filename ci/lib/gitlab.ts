@@ -1,12 +1,15 @@
 // The GitLab REST API (v4) calls the CI jobs make.
 // `fetch` is a parameter so tests can pass canned responses.
 
-export interface MergeRequestRef {
+export interface ProjectRef {
   apiUrl: string; // CI_API_V4_URL, e.g. https://gitlab.com/api/v4
   projectId: string; // CI_PROJECT_ID
-  iid: string; // CI_MERGE_REQUEST_IID
   token: string;
   tokenVar?: string; // the CI variable the token came from, for error messages
+}
+
+export interface MergeRequestRef extends ProjectRef {
+  iid: string; // CI_MERGE_REQUEST_IID
 }
 
 export interface MergeRequestApprovals {
@@ -25,13 +28,13 @@ type Fetch = (
   init: { method?: string; headers: Record<string, string>; body?: string },
 ) => Promise<Response>;
 
-function projectUrl(mr: MergeRequestRef, path: string): string {
+function projectUrl(mr: ProjectRef, path: string): string {
   return `${mr.apiUrl.replace(/\/$/, "")}/projects/${encodeURIComponent(mr.projectId)}${path}`;
 }
 
 async function call(
   fetchFn: Fetch,
-  mr: MergeRequestRef,
+  mr: ProjectRef,
   path: string,
   options: { method?: string; body?: unknown; allow404?: boolean } = {},
 ): Promise<unknown> {
@@ -78,7 +81,7 @@ export async function fetchApprovals(mr: MergeRequestRef, fetchFn: Fetch = fetch
 }
 
 /** Whether issue `iid` exists in the project (and the token can see it). */
-export async function issueExists(mr: MergeRequestRef, iid: number, fetchFn: Fetch = fetch): Promise<boolean> {
+export async function issueExists(mr: ProjectRef, iid: number, fetchFn: Fetch = fetch): Promise<boolean> {
   return (await call(fetchFn, mr, `/issues/${iid}`, { allow404: true })) !== null;
 }
 
@@ -93,6 +96,62 @@ export async function updateLabels(
   if (change.remove?.length) body.remove_labels = change.remove.join(",");
   if (Object.keys(body).length === 0) return;
   await call(fetchFn, mr, `/merge_requests/${mr.iid}`, { method: "PUT", body });
+}
+
+export interface MergedRequest {
+  iid: number;
+  title: string;
+  webUrl: string;
+  description: string;
+  labels: string[];
+  targetBranch: string;
+}
+
+/** The merged MRs that a commit on the target branch came from. */
+export async function mergedRequestsForCommit(project: ProjectRef, sha: string, fetchFn: Fetch = fetch): Promise<MergedRequest[]> {
+  const list = await call(fetchFn, project, `/repository/commits/${sha}/merge_requests`);
+  if (!Array.isArray(list)) throw new Error("GitLab API: the commit's merge requests aren't a list");
+  return list
+    .filter((mr) => mr?.state === "merged")
+    .map((mr) => ({
+      iid: Number(mr.iid),
+      title: String(mr.title ?? ""),
+      webUrl: String(mr.web_url ?? ""),
+      description: typeof mr.description === "string" ? mr.description : "",
+      labels: Array.isArray(mr.labels) ? mr.labels.filter((l: unknown): l is string => typeof l === "string") : [],
+      targetBranch: String(mr.target_branch ?? ""),
+    }));
+}
+
+/** Every comment body on an issue, all pages. */
+export async function issueNoteBodies(project: ProjectRef, iid: number, fetchFn: Fetch = fetch): Promise<string[]> {
+  const bodies: string[] = [];
+  for (let page = 1; ; page++) {
+    const notes = await call(fetchFn, project, `/issues/${iid}/notes?per_page=100&page=${page}`);
+    if (!Array.isArray(notes)) throw new Error(`GitLab API: the notes of issue #${iid} aren't a list`);
+    bodies.push(...notes.map((note) => String(note?.body ?? "")));
+    if (notes.length < 100) return bodies;
+  }
+}
+
+export async function postIssueNote(project: ProjectRef, iid: number, body: string, fetchFn: Fetch = fetch): Promise<void> {
+  await call(fetchFn, project, `/issues/${iid}/notes`, { method: "POST", body: { body } });
+}
+
+/** The project to work on, from GitLab's predefined CI variables and the named token variable, or what's missing. */
+export function projectFromEnv(
+  env: Record<string, string | undefined>,
+  tokenVar: string,
+): { ok: true; project: ProjectRef } | { ok: false; missing: string[] } {
+  const vars: [keyof ProjectRef, string][] = [
+    ["apiUrl", "CI_API_V4_URL"],
+    ["projectId", "CI_PROJECT_ID"],
+    ["token", tokenVar],
+  ];
+  const missing = vars.filter(([, name]) => !env[name]).map(([, name]) => name);
+  if (missing.length > 0) return { ok: false, missing };
+  const project = Object.fromEntries(vars.map(([key, name]) => [key, env[name]])) as unknown as ProjectRef;
+  return { ok: true, project: { ...project, tokenVar } };
 }
 
 /** The MR to work on, from GitLab's predefined CI variables and the named token variable, or what's missing. */
