@@ -42,13 +42,38 @@ export function refExists(root: string, ref: string): boolean {
   return git(root, ["rev-parse", "--verify", "--quiet", `${ref}^{commit}`]).ok;
 }
 
-/** Reads the specs as they are at `ref`. Throws when the ref can't be read. */
-export function readAtRef(root: string, ref: string): SpecFile[] {
+/** The commit where `head` branched off `base`. Throws when there is none (unrelated or shallow history). */
+export function mergeBase(root: string, base: string, head = "HEAD"): string {
+  const result = git(root, ["merge-base", base, head]);
+  if (!result.ok) throw new Error(`can't find where ${head} branched off ${base}; is the history shallow?`);
+  return result.stdout.trim();
+}
+
+function pathsAtRef(root: string, ref: string): string[] {
   const tree = git(root, ["ls-tree", "-r", "--name-only", ref, "--", `${SPECS_DIR}/`]);
   if (!tree.ok) throw new Error(`can't read ${SPECS_DIR} at ${ref}`);
+  return tree.stdout.split("\n").filter(Boolean);
+}
 
-  const paths = tree.stdout.split("\n").filter(Boolean);
-  const folders = [...new Set(paths.map((path) => path.split("/")[2]).filter(Boolean))].sort();
+function foldersIn(paths: string[]): string[] {
+  // Only folders: a file directly in content/specs (e.g. .gitkeep) has no third segment after the name.
+  return [...new Set(paths.filter((path) => path.split("/").length > 3).map((path) => path.split("/")[2]))].sort();
+}
+
+/** The spec folder names in the working tree. */
+export function listWorkingTree(root: string): string[] {
+  return readWorkingTree(root).map((spec) => spec.folder);
+}
+
+/** The spec folder names at `ref`. Throws when the ref can't be read. */
+export function listAtRef(root: string, ref: string): string[] {
+  return foldersIn(pathsAtRef(root, ref));
+}
+
+/** Reads the specs as they are at `ref`. Throws when the ref can't be read. */
+export function readAtRef(root: string, ref: string): SpecFile[] {
+  const paths = pathsAtRef(root, ref);
+  const folders = foldersIn(paths);
   return folders.map((folder) => {
     const file = `${SPECS_DIR}/${folder}/prd.md`;
     const show = paths.includes(file) ? git(root, ["show", `${ref}:${file}`]) : null;

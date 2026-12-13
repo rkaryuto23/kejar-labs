@@ -41,6 +41,7 @@ These six fields are the only ones allowed. `in-development` is never written: i
 |---|---|
 | `unit-tests` | type-check and `bun test` over `ci/` |
 | `frontmatter-check` | every spec's `prd.md` follows the contract above, and each `status` change is a legal move compared with `main` (see below) |
+| `spec-id-unique` | no two spec folders share a number, and a branch can't take a number that `main` gave to another spec after the branch started (see below) |
 
 ## Working on CI scripts
 
@@ -50,7 +51,7 @@ Needs [Bun](https://bun.sh) 1.4+.
 bun install
 bun test                 # unit tests
 bun run typecheck
-bun run check            # run frontmatter-check against this repo
+bun run check            # run frontmatter-check and spec-id-unique against this repo
 ```
 
 ## Status changes
@@ -67,3 +68,7 @@ bun run check            # run frontmatter-check against this repo
 - A spec that is `approved` or later on `main` can't be deleted.
 
 Run locally, the check compares with `origin/main`, or skips this part if there is none. Use `--base <ref>` to compare with another ref.
+
+## Spec numbers
+
+Take the next free number from `origin/main` when you start a spec. If someone else merges a spec with the same number first, `spec-id-unique` blocks your MR and names the next free number: rename your folder and change `id` to match. Renaming a slug while keeping the number is fine.

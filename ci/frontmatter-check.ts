@@ -3,32 +3,10 @@
 //
 // Usage: bun ci/frontmatter-check.ts [--base <git-ref>] [repo-root]
 
-import { resolveBaseRef } from "./lib/base-ref";
 import { formatReports, runFrontmatterCheck } from "./lib/check-specs";
-import { refExists } from "./lib/specs";
+import { parseArgs } from "./lib/cli-base";
 
-const args = process.argv.slice(2);
-const baseFlag = args.indexOf("--base");
-const cliBase = baseFlag >= 0 ? args.splice(baseFlag, 2)[1] : undefined;
-const root = args[0] ?? process.cwd();
-
-const base = resolveBaseRef(process.env, cliBase);
-let baseRef: string | null = null;
-
-if (base.kind === "none") {
-  console.log(`frontmatter-check: not checking status changes — ${base.reason}.`);
-} else if (refExists(root, base.ref)) {
-  baseRef = base.ref;
-  console.log(`frontmatter-check: comparing status changes with ${base.ref} (${base.reason}).`);
-} else if (base.required) {
-  console.error(
-    `frontmatter-check: can't find ${base.ref} (${base.reason}) to compare status changes with. ` +
-      "In CI, make sure the job fetches it.",
-  );
-  process.exit(2);
-} else {
-  console.log(`frontmatter-check: ${base.ref} not found, so status changes are not checked (${base.reason}).`);
-}
+const { root, baseRef } = parseArgs("frontmatter-check", "status changes", process.argv.slice(2));
 
 const reports = runFrontmatterCheck(root, baseRef);
 

@@ -29,13 +29,24 @@ unit-tests:
     - bun run typecheck
     - bun test
 
+# In an MR pipeline, the checks compare with the target branch as it is now, not where the branch started.
+.fetch-target: &fetch-target
+  - |
+    if [ -n "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" ]; then
+      git fetch --no-tags origin "+refs/heads/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME:refs/remotes/origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME"
+    fi
+
 frontmatter-check:
   stage: check
   needs: []
   script:
-    # In an MR pipeline, compare with the target branch as it is now, not where the branch started.
-    - |
-      if [ -n "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" ]; then
-        git fetch --no-tags origin "+refs/heads/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME:refs/remotes/origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME"
-      fi
+    - *fetch-target
     - bun ci/frontmatter-check.ts
+
+# Catches two branches taking the same next spec number: once one merges, the other is blocked.
+spec-id-unique:
+  stage: check
+  needs: []
+  script:
+    - *fetch-target
+    - bun ci/spec-id-unique.ts
