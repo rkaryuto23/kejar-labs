@@ -24,7 +24,10 @@ Notes:
 - An MR that changes both `eng.md` and a shared file needs one tech approval, not two.
 - GitLab proof waits on #01.
 
-Open risk, found while building (not part of this issue): in an MR pipeline GitLab runs the branch's own `.gitlab-ci.yml` and `ci/` scripts. An MR that edits them can weaken or remove the gate, and its pipeline would still pass. Gating those paths in `RULES` doesn't help, because the edited gate is the one that runs. Needs a decision before the pilot; options include running the gate code from main's copy, or pointing the project's CI config at a file in a separate project, which needs checking against GitLab Free.
+Risk found while building, partly fixed (2026-12-13): in an MR pipeline GitLab runs the branch's own `.gitlab-ci.yml` and `ci/` scripts, so an MR could weaken or remove the gate and still pass.
+
+- **Fixed:** the `.run-check` step in `.gitlab-ci.yml` runs `frontmatter-check`, `spec-id-unique` and `approval-gate` from the target branch's copy of `ci/`. `ci/` and `.gitlab-ci.yml` are now shared paths (product + tech). `ci/run-check.test.ts` proves an MR that rewrites `approval-gate` to always pass is still blocked.
+- **Still open:** `.gitlab-ci.yml` itself comes from the MR, so an MR can delete a job or the `.run-check` step. To check during #01: whether GitLab Free lets the project's CI config path point to a file in a separate project only maintainers of that project can change (`.gitlab-ci.yml@group/project`). If not, the dry run (#11) should at least confirm reviewers see `.gitlab-ci.yml` changes, which now need product + tech approval, though only when the gate still runs.
 
 ## Blocked by
 

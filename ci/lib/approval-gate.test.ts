@@ -202,12 +202,15 @@ describe("requiredApprovals for shared files", () => {
     ".claude/skills/to-spec/SKILL.md",
     ".gitlab/approvers.yml",
     ".gitlab/merge_request_templates/Default.md",
+    ".gitlab-ci.yml",
+    "ci/approval-gate.ts",
+    "ci/lib/approval-gate.ts",
   ])("%s needs product and tech", (file) => {
     expect(groupsFor(file)).toEqual(["product", "tech"]);
   });
 
   test("look-alike paths don't count", () => {
-    expect(groupsFor("content/CONTEXT.md.bak", "content/adrs/x.md", "docs/adr/0001.md", ".claude/settings.json", "x/.gitlab/y")).toEqual(
+    expect(groupsFor("content/CONTEXT.md.bak", "content/adrs/x.md", "docs/adr/0001.md", ".claude/settings.json", "x/.gitlab/y", ".gitlab-ci.yml.orig", "circle/x")).toEqual(
       [],
     );
   });

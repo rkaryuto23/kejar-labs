@@ -23,7 +23,15 @@ export interface Rule {
 const ENG_MD = /^content\/specs\/[^/]+\/eng\.md$/;
 
 /** Files both teams depend on: one product and one tech approval (design §6). */
-export const SHARED_PATHS = ["content/CONTEXT.md", "content/adr/", ".claude/skills/", ".gitlab/"];
+export const SHARED_PATHS = [
+  "content/CONTEXT.md",
+  "content/adr/",
+  ".claude/skills/",
+  ".gitlab/",
+  // The checks themselves: CI runs main's copy in MR pipelines, so changing them is a governance change.
+  ".gitlab-ci.yml",
+  "ci/",
+];
 const isShared = (file: string) =>
   SHARED_PATHS.some((path) => (path.endsWith("/") ? file.startsWith(path) : file === path));
 const SHARED_WHY = "changes files both teams depend on";
