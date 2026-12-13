@@ -15,6 +15,7 @@ content/                 ← what the team writes (the site renders this later)
         └── prototype/   ← standalone HTML prototype
 docs/                    ← about kejar-lab itself: design, ADRs, build issues
 ci/                      ← CI scripts (TypeScript, run with Bun) and their unit tests
+.gitlab/approvers.yml    ← who is in each approver group
 .gitlab-ci.yml           ← the pipeline; "Pipelines must succeed" blocks merges on failure
 ```
 
@@ -42,6 +43,7 @@ These six fields are the only ones allowed. `in-development` is never written: i
 | `unit-tests` | type-check and `bun test` over `ci/` |
 | `frontmatter-check` | every spec's `prd.md` follows the contract above, and each `status` change is a legal move compared with `main` (see below) |
 | `spec-id-unique` | no two spec folders share a number, and a branch can't take a number that `main` gave to another spec after the branch started (see below) |
+| `approval-gate` | MR pipelines only: the MR has approvals from every group its changes require (see below) |
 
 ## Working on CI scripts
 
@@ -51,7 +53,7 @@ Needs [Bun](https://bun.sh) 1.4+.
 bun install
 bun test                 # unit tests
 bun run typecheck
-bun run check            # run frontmatter-check and spec-id-unique against this repo
+bun run check            # run the checks against this repo (approval-gate only lists what an MR would need)
 ```
 
 ## Status changes
@@ -72,3 +74,13 @@ Run locally, the check compares with `origin/main`, or skips this part if there 
 ## Spec numbers
 
 Take the next free number from `origin/main` when you start a spec. If someone else merges a spec with the same number first, `spec-id-unique` blocks your MR and names the next free number: rename your folder and change `id` to match. Renaming a slug while keeping the number is fine.
+
+## Approvals
+
+GitLab Free can't require approvals, so the `approval-gate` job does it ([ADR 0001](docs/adr/0001-path-based-approval-on-gitlab-free.md)). It fails an MR until each required group has approved it:
+
+| MR changes | Needs approval from |
+|---|---|
+| any `content/specs/*/eng.md` | `tech` |
+
+Group members are listed in [`.gitlab/approvers.yml`](.gitlab/approvers.yml), and the list on `main` is the one that counts, so an MR can't add its own approvers. The author's own approval never counts, and one person can't stand in for two groups. GitLab doesn't re-run pipelines when someone approves: after approving, retry the `approval-gate` job.

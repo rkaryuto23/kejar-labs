@@ -29,7 +29,7 @@ export type ValidationResult =
 
 const SPEC_FOLDER = /^(\d{3})-[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const KEBAB = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const GITLAB_USERNAME = /^[A-Za-z0-9_][A-Za-z0-9_.-]*$/;
+export const GITLAB_USERNAME = /^[A-Za-z0-9_][A-Za-z0-9_.-]*$/;
 
 /** Splits `---\n<yaml>\n---` off the top of a markdown file. Returns null when there is no frontmatter block. */
 export function extractFrontmatter(markdown: string): string | null {

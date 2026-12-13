@@ -1,0 +1,10 @@
+# Approver groups for the approval-gate CI job (ADR 0001, design §6).
+# Usernames are GitLab usernames without the @. The MR author's own approval never counts,
+# so a group with one member can't approve that member's MRs.
+#
+# PLACEHOLDERS: replace every name below with the real usernames collected in issue 01.
+
+product_lead: [replace-me-product-lead]   # approves specs (→ approved) and amendments
+tech: [replace-me-tech-1, replace-me-tech-2]  # approves eng.md changes
+release: [replace-me-release]             # tech & product manager: staging, internal, public
+product: [replace-me-product-1]           # with tech, approves shared files (CONTEXT.md, adr/, …)

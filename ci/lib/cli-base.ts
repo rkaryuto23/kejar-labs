@@ -2,7 +2,7 @@
 // Logs its choice; exits with code 2 when CI needs a ref that isn't there.
 
 import { type BaseRef, resolveBaseRef } from "./base-ref";
-import { refExists } from "./specs";
+import { refExists } from "./git";
 
 /**
  * Parses `[--base <git-ref>] [repo-root]` and returns the repo root and the ref to compare with

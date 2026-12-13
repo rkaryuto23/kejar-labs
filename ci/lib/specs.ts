@@ -2,6 +2,7 @@
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { git } from "./git";
 
 export interface SpecFile {
   folder: string; // e.g. "001-pemilihan-siswa-jadwal"
@@ -31,22 +32,6 @@ export function readWorkingTree(root: string): SpecFile[] {
         markdown: existsSync(path) ? readFileSync(path, "utf8") : null,
       };
     });
-}
-
-function git(root: string, args: string[]): { ok: boolean; stdout: string } {
-  const result = Bun.spawnSync(["git", ...args], { cwd: root, stdout: "pipe", stderr: "pipe" });
-  return { ok: result.exitCode === 0, stdout: result.stdout.toString() };
-}
-
-export function refExists(root: string, ref: string): boolean {
-  return git(root, ["rev-parse", "--verify", "--quiet", `${ref}^{commit}`]).ok;
-}
-
-/** The commit where `head` branched off `base`. Throws when there is none (unrelated or shallow history). */
-export function mergeBase(root: string, base: string, head = "HEAD"): string {
-  const result = git(root, ["merge-base", base, head]);
-  if (!result.ok) throw new Error(`can't find where ${head} branched off ${base}; is the history shallow?`);
-  return result.stdout.trim();
 }
 
 function pathsAtRef(root: string, ref: string): string[] {

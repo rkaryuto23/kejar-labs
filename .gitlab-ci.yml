@@ -50,3 +50,15 @@ spec-id-unique:
   script:
     - *fetch-target
     - bun ci/spec-id-unique.ts
+
+# Fails until every group the MR's changes require has approved (ADR 0001, ci/lib/approval-gate.ts).
+# GitLab doesn't start a pipeline on approval: after approving, retry this job (issue 10).
+# Needs GITLAB_API_TOKEN: a project access token with read_api, masked and protected (issue 01).
+approval-gate:
+  stage: check
+  needs: []
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  script:
+    - *fetch-target
+    - bun ci/approval-gate.ts

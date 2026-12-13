@@ -6,7 +6,8 @@
 import { formatReports } from "./lib/check-specs";
 import { parseArgs } from "./lib/cli-base";
 import { checkSpecIds } from "./lib/spec-ids";
-import { listAtRef, listWorkingTree, mergeBase } from "./lib/specs";
+import { mergeBase } from "./lib/git";
+import { listAtRef, listWorkingTree } from "./lib/specs";
 
 const { root, baseRef } = parseArgs("spec-id-unique", "spec numbers", process.argv.slice(2));
 

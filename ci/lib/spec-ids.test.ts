@@ -3,7 +3,8 @@ import { mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync } from "node:
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { checkSpecIds, nextFreeNumber } from "./spec-ids";
-import { listAtRef, listWorkingTree, mergeBase } from "./specs";
+import { mergeBase } from "./git";
+import { listAtRef, listWorkingTree } from "./specs";
 
 describe("nextFreeNumber", () => {
   test("starts at 001", () => {
