@@ -43,6 +43,7 @@ These six fields are the only ones allowed. `in-development` is never written: i
 | `unit-tests` | type-check and `bun test` over `ci/` |
 | `frontmatter-check` | every spec's `prd.md` follows the contract above, and each `status` change is a legal move compared with `main` (see below) |
 | `spec-id-unique` | no two spec folders share a number, and a branch can't take a number that `main` gave to another spec after the branch started (see below) |
+| `amendment-check` | MR pipelines only: an MR that amends an approved spec gets the `amendment` label and must list its Affected issues (see below) |
 | `approval-gate` | MR pipelines only: the MR has approvals from every group its changes require (see below) |
 
 ## Working on CI scripts
@@ -84,9 +85,22 @@ GitLab Free can't require approvals, so the `approval-gate` job does it ([ADR 00
 | any `content/specs/*/eng.md` | `tech` |
 | a spec's `status` → `approved` | `product_lead` |
 | a spec's `status` → `staging`, `internal` or `public` | `release` |
+| `prd.md` (other than `status`) or `prototype/` of a spec that is `approved` or later (an amendment) | `product_lead` |
 | `draft` ↔ `in-review` | nobody |
 | `content/CONTEXT.md`, `content/adr/`, `.claude/skills/`, `.gitlab/` (including `approvers.yml`), `.gitlab-ci.yml`, `ci/` | one `product` and one `tech`, two different people |
 
 Group members are listed in [`.gitlab/approvers.yml`](.gitlab/approvers.yml), and the list on `main` is the one that counts, so an MR can't add its own approvers. The author's own approval never counts, and one person can't stand in for two groups. GitLab doesn't re-run pipelines when someone approves: after approving, retry the `approval-gate` job.
 
 In an MR pipeline, `frontmatter-check`, `spec-id-unique` and `approval-gate` run the copy of `ci/` on the target branch, not the MR's, so an MR can't weaken the checks that judge it. A change to `ci/` takes effect once it is merged. Known gap: the pipeline file `.gitlab-ci.yml` itself still comes from the MR (see [issue 07](docs/issues/07-approval-gate-shared-files.md)).
+
+## Amendments
+
+Changing the `prd.md` text or `prototype/` of a spec that is already `approved` or later is an amendment ([design §4.1](docs/design.md)). A status change alone, a slug rename or an `eng.md` change is not. `amendment-check` labels the MR `amendment` and fails unless the MR description has an Affected issues section, which the default MR template includes:
+
+```markdown
+## Affected issues
+- #12
+- #15
+```
+
+or, when the spec has no issues yet, the line `Affected issues: none`. Listed issues must exist in kejar-lab. The product lead must approve the MR (see Approvals).

@@ -3,6 +3,7 @@
 //
 // To gate something new (issues 06, 07), add a rule to RULES.
 
+import type { Amendment } from "./amendments";
 import type { ApproverGroup, Approvers } from "./approvers";
 import type { StatusMove } from "./check-transitions";
 import type { Status } from "./frontmatter";
@@ -11,6 +12,7 @@ import type { Status } from "./frontmatter";
 export interface ChangeSet {
   files: string[]; // repo-relative, forward slashes
   statusMoves: StatusMove[]; // specs whose status differs from main's
+  amendments: Amendment[]; // content changes to specs that are approved or later
 }
 
 export interface Rule {
@@ -59,6 +61,11 @@ export const RULES: Rule[] = [
     group: "release",
     why: "moves a spec to a release stage",
     triggers: movesInto(["staging", "internal", "public"]),
+  },
+  {
+    group: "product_lead",
+    why: "amends a spec that is already approved",
+    triggers: ({ amendments }) => amendments.flatMap((a) => a.changes),
   },
   // draft ↔ in-review needs no gated approval.
   // Shared files need two different people: one from product, one from tech.

@@ -26,4 +26,4 @@ GitLab Premium solves this with `CODEOWNERS` + required approval rules. Kejar is
 
 - The pipeline must re-run when approvals change (an approval does not trigger a pipeline by itself); reviewers re-run the `approval-gate` job or the MR is set to re-run on approval via a webhook.
 - A group with a single member cannot push its own change through alone.
-- `approval-gate` needs a project access token with `read_api`.
+- `approval-gate` needs a project access token with `read_api`; `amendment-check` and the amendment notification need one with `api`. Both are CI/CD variables that are masked but not protected, so MR pipelines can use them (issue 01).

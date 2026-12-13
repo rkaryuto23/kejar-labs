@@ -86,3 +86,16 @@ approval-gate:
   script:
     - *fetch-target
     - *run-check
+
+# Labels MRs that amend an approved spec and requires their Affected issues section (issue 08).
+# Needs GITLAB_WRITE_TOKEN: a project access token with the api scope, to set the label (issue 01).
+amendment-check:
+  stage: check
+  needs: []
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  variables:
+    CHECK: ci/amendment-check.ts
+  script:
+    - *fetch-target
+    - *run-check

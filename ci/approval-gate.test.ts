@@ -221,4 +221,22 @@ describe("approval-gate job", () => {
     expect(output).toContain("✗ tech:");
     expect(code).toBe(1);
   });
+
+  test("an amendment to an approved spec needs the product lead", async () => {
+    write("content/specs/001-a/prd.md", prd("approved"));
+    commit("approve");
+    git("checkout", "-q", "main");
+    git("merge", "-q", "--ff-only", "feature");
+    git("checkout", "-q", "-b", "amend");
+    write("content/specs/001-a/prd.md", `${prd("approved")}\nCerita baru.\n`);
+    commit("amend");
+
+    let result = await run();
+    expect(result.output).toContain("✗ product_lead: needs an approval from @lead");
+    expect(result.output).toContain("amends a spec that is already approved: content/specs/001-a/prd.md");
+    expect(result.code).toBe(1);
+
+    approvedBy = ["lead"];
+    expect((await run()).code).toBe(0);
+  });
 });

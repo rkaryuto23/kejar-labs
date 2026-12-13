@@ -59,13 +59,13 @@ describe("parseApprovers", () => {
 describe("requiredApprovals", () => {
   test("files outside the gated paths need nothing", () => {
     expect(
-      requiredApprovals({ files: ["README.md", "content/specs/001-a/prd.md", "content/specs/001-a/prototype/index.html"], statusMoves: [] }),
+      requiredApprovals({ files: ["README.md", "content/specs/001-a/prd.md", "content/specs/001-a/prototype/index.html"], statusMoves: [], amendments: [] }),
     ).toEqual([]);
   });
 
   test("an eng.md needs tech, listing every eng.md in one requirement", () => {
     expect(
-      requiredApprovals({ files: ["content/specs/001-a/eng.md", "content/specs/002-b/eng.md", "README.md"], statusMoves: [] }),
+      requiredApprovals({ files: ["content/specs/001-a/eng.md", "content/specs/002-b/eng.md", "README.md"], statusMoves: [], amendments: [] }),
     ).toEqual([
       {
         group: "tech",
@@ -77,7 +77,7 @@ describe("requiredApprovals", () => {
   });
 
   test("only a spec's own eng.md counts", () => {
-    expect(requiredApprovals({ files: ["content/eng.md", "content/specs/001-a/notes/eng.md", "docs/eng.md"], statusMoves: [] })).toEqual([]);
+    expect(requiredApprovals({ files: ["content/eng.md", "content/specs/001-a/notes/eng.md", "docs/eng.md"], statusMoves: [], amendments: [] })).toEqual([]);
   });
 
   test("rules for the same group merge into one requirement", () => {
@@ -87,7 +87,7 @@ describe("requiredApprovals", () => {
       { group: "tech", why: "c", triggers: () => ["z"] },
       { group: "release", why: "d", triggers: () => [] },
     ];
-    expect(requiredApprovals({ files: [], statusMoves: [] }, rules).map((r) => [r.group, r.reasons.length])).toEqual([
+    expect(requiredApprovals({ files: [], statusMoves: [], amendments: [] }, rules).map((r) => [r.group, r.reasons.length])).toEqual([
       ["tech", 2],
       ["product", 1],
     ]);
@@ -96,7 +96,7 @@ describe("requiredApprovals", () => {
 
 describe("requiredApprovals for status moves", () => {
   const groupsFor = (...moves: StatusMove[]) =>
-    requiredApprovals({ files: [], statusMoves: moves }).map((r) => r.group);
+    requiredApprovals({ files: [], statusMoves: moves, amendments: [] }).map((r) => r.group);
 
   test("draft ↔ in-review and a new spec in review need nothing", () => {
     expect(groupsFor(move("draft", "in-review"), move("in-review", "draft", "002-b"), move(null, "in-review", "003-c"))).toEqual(
@@ -105,13 +105,13 @@ describe("requiredApprovals for status moves", () => {
   });
 
   test("→ approved needs the product lead", () => {
-    expect(requiredApprovals({ files: [], statusMoves: [move("in-review", "approved")] })).toEqual([
+    expect(requiredApprovals({ files: [], statusMoves: [move("in-review", "approved")], amendments: [] })).toEqual([
       { group: "product_lead", reasons: [{ why: "approves a spec", triggers: ["content/specs/001-a/prd.md (in-review → approved)"] }] },
     ]);
   });
 
   test("a spec created straight at approved still needs the product lead", () => {
-    expect(requiredApprovals({ files: [], statusMoves: [move(null, "approved")] })[0].reasons[0].triggers).toEqual([
+    expect(requiredApprovals({ files: [], statusMoves: [move(null, "approved")], amendments: [] })[0].reasons[0].triggers).toEqual([
       "content/specs/001-a/prd.md (new → approved)",
     ]);
   });
@@ -124,7 +124,7 @@ describe("requiredApprovals for status moves", () => {
 
   test("an approval MR that also changes eng.md needs both product_lead and tech", () => {
     expect(
-      requiredApprovals({ files: ["content/specs/001-a/eng.md"], statusMoves: [move("in-review", "approved")] }).map(
+      requiredApprovals({ files: ["content/specs/001-a/eng.md"], statusMoves: [move("in-review", "approved")], amendments: [] }).map(
         (r) => r.group,
       ),
     ).toEqual(["tech", "product_lead"]);
@@ -194,7 +194,7 @@ describe("evaluateGate", () => {
 });
 
 describe("requiredApprovals for shared files", () => {
-  const groupsFor = (...files: string[]) => requiredApprovals({ files, statusMoves: [] }).map((r) => r.group);
+  const groupsFor = (...files: string[]) => requiredApprovals({ files, statusMoves: [], amendments: [] }).map((r) => r.group);
 
   test.each([
     "content/CONTEXT.md",
@@ -216,7 +216,7 @@ describe("requiredApprovals for shared files", () => {
   });
 
   test("eng.md and a shared file need one tech approval, listing both reasons", () => {
-    const required = requiredApprovals({ files: ["content/CONTEXT.md", "content/specs/001-a/eng.md"], statusMoves: [] });
+    const required = requiredApprovals({ files: ["content/CONTEXT.md", "content/specs/001-a/eng.md"], statusMoves: [], amendments: [] });
     expect(required.map((r) => [r.group, r.reasons.map((reason) => reason.why)])).toEqual([
       ["tech", ["changes engineering decisions (eng.md)", "changes files both teams depend on"]],
       ["product", ["changes files both teams depend on"]],
@@ -285,7 +285,13 @@ describe("formatGate", () => {
 });
 
 describe("fetchApprovals", () => {
-  const mr = { apiUrl: "https://gitlab.example/api/v4/", projectId: "idsdeveloper/kejar/kejar-lab", iid: "7", token: "t0k" };
+  const mr = {
+    apiUrl: "https://gitlab.example/api/v4/",
+    projectId: "idsdeveloper/kejar/kejar-lab",
+    iid: "7",
+    token: "t0k",
+    tokenVar: "GITLAB_API_TOKEN",
+  };
 
   test("reads the author and approvers, sending the token", async () => {
     const calls: { url: string; token: string }[] = [];

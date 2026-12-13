@@ -6,6 +6,7 @@
 
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { detectAmendments } from "./lib/amendments";
 import { evaluateGate, formatGate, requiredApprovals } from "./lib/approval-gate";
 import { APPROVERS_FILE, type Approvers, parseApprovers } from "./lib/approvers";
 import { statusMoves } from "./lib/check-transitions";
@@ -50,6 +51,7 @@ else console.log(`${JOB}: ${APPROVERS_FILE} isn't on ${baseRef} yet, so this bra
 const required = requiredApprovals({
   files: changedFiles(root, baseRef),
   statusMoves: statusMoves(readAtRef(root, baseRef), readWorkingTree(root)),
+  amendments: detectAmendments(root, baseRef),
 });
 if (required.length === 0) {
   console.log(`${JOB}: nothing gated changed; no approvals needed.`);
