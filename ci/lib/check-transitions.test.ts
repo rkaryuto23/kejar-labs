@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { resolveBaseRef } from "./base-ref";
 import { runFrontmatterCheck } from "./check-specs";
-import { checkTransitions } from "./check-transitions";
+import { checkTransitions, statusMoves } from "./check-transitions";
 import type { SpecFile } from "./specs";
 
 function prd(id: string, status: string): string {
@@ -60,6 +60,21 @@ describe("checkTransitions", () => {
   test("leaves a missing or invalid status to the schema check", () => {
     expect(checkTransitions([spec("001-a", "draft")], [spec("001-a", null)])).toEqual([]);
     expect(checkTransitions([spec("001-a", "draft")], [spec("001-a", "in-development")])).toEqual([]);
+  });
+});
+
+describe("statusMoves", () => {
+  test("lists only specs whose status changed, matched by number", () => {
+    const base = [spec("001-a", "in-review"), spec("002-b", "approved"), spec("003-c", "draft")];
+    const head = [spec("001-a", "approved"), spec("002-b-renamed", "approved"), spec("004-d", "draft")];
+    expect(statusMoves(base, head)).toEqual([
+      { file: "content/specs/001-a/prd.md", from: "in-review", to: "approved" },
+      { file: "content/specs/004-d/prd.md", from: null, to: "draft" },
+    ]);
+  });
+
+  test("skips specs without a readable status on the branch", () => {
+    expect(statusMoves([spec("001-a", "draft")], [spec("001-a", null), spec("002-b", "in-development")])).toEqual([]);
   });
 });
 

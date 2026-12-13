@@ -3,7 +3,15 @@
 
 import type { FileReport } from "./check-specs";
 import { type SpecFile, specNumber } from "./specs";
+import type { Status } from "./frontmatter";
 import { deletionProblem, readStatus, transitionProblem } from "./status";
+
+/** A spec whose stored status differs between main and the branch. */
+export interface StatusMove {
+  file: string; // the branch's prd.md
+  from: Status | null; // null: new spec, or no readable status on main
+  to: Status;
+}
 
 function byNumber(specs: SpecFile[]): Map<string, SpecFile> {
   const map = new Map<string, SpecFile>();
@@ -37,4 +45,18 @@ export function checkTransitions(base: SpecFile[], head: SpecFile[]): FileReport
   }
 
   return reports.sort((a, b) => a.file.localeCompare(b.file));
+}
+
+/** Every spec whose status the branch changes, matched by number. Deleted specs aren't moves. */
+export function statusMoves(base: SpecFile[], head: SpecFile[]): StatusMove[] {
+  const before = byNumber(base);
+  const moves: StatusMove[] = [];
+  for (const [number, spec] of byNumber(head)) {
+    const to = spec.markdown === null ? null : readStatus(spec.markdown);
+    if (to === null) continue;
+    const old = before.get(number)?.markdown;
+    const from = old ? readStatus(old) : null;
+    if (from !== to) moves.push({ file: spec.file, from, to });
+  }
+  return moves.sort((a, b) => a.file.localeCompare(b.file));
 }

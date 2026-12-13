@@ -6,6 +6,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const SCRIPT = join(import.meta.dir, "approval-gate.ts");
+const prd = (status: string) =>
+  `---\nid: 001\ntitle: Judul\ninitiative: contoh\nstatus: ${status}\nowner: pm\nrepos: [api]\n---\n`;
 const APPROVERS = "product_lead: [lead]\ntech: [dev.a, dev.b]\nrelease: [manager]\nproduct: [pm]\n";
 
 let root: string;
@@ -77,7 +79,7 @@ beforeEach(() => {
   git("config", "user.email", "ci@example.com");
   git("config", "user.name", "CI");
   write(".gitlab/approvers.yml", APPROVERS);
-  write("content/specs/001-a/prd.md", "prd\n");
+  write("content/specs/001-a/prd.md", prd("in-review"));
   commit("base");
   git("checkout", "-q", "-b", "feature");
 });
@@ -88,10 +90,10 @@ afterEach(() => {
 
 describe("approval-gate job", () => {
   test("an MR touching only non-gated files passes without approvals or API calls", async () => {
-    write("content/specs/001-a/prd.md", "changed\n");
+    write("content/specs/001-a/prd.md", `${prd("in-review")}\nMasalah: …\n`);
     commit("prd");
     const { code, output } = await run({ GITLAB_API_TOKEN: "wrong" });
-    expect(output).toContain("no gated files changed");
+    expect(output).toContain("nothing gated changed");
     expect(code).toBe(0);
   });
 
@@ -153,5 +155,44 @@ describe("approval-gate job", () => {
     const { code, output } = await run({ CI_MERGE_REQUEST_IID: "", CI_MERGE_REQUEST_TARGET_BRANCH_NAME: "", CI: "" });
     expect(output).toContain("tech: changes engineering decisions (eng.md) (content/specs/001-a/eng.md)");
     expect(code).toBe(0);
+  });
+
+  test("an approval MR is blocked until the product lead approves", async () => {
+    write("content/specs/001-a/prd.md", prd("approved"));
+    commit("approve 001");
+
+    let result = await run();
+    expect(result.output).toContain("✗ product_lead: needs an approval from @lead");
+    expect(result.output).toContain("content/specs/001-a/prd.md (in-review → approved)");
+    expect(result.code).toBe(1);
+
+    approvedBy = ["dev.a", "manager"];
+    expect((await run()).code).toBe(1);
+
+    approvedBy = ["lead"];
+    expect((await run()).code).toBe(0);
+  });
+
+  test("a release-stage MR is blocked until a release member approves", async () => {
+    write("content/specs/001-a/prd.md", prd("staging"));
+    commit("main: 001 is in staging");
+    git("checkout", "-q", "main");
+    git("merge", "-q", "--ff-only", "feature");
+    git("checkout", "-q", "-b", "release");
+    write("content/specs/001-a/prd.md", prd("internal"));
+    commit("001 → internal");
+
+    let result = await run();
+    expect(result.output).toContain("✗ release: needs an approval from @manager");
+    expect(result.code).toBe(1);
+
+    approvedBy = ["manager"];
+    expect((await run()).code).toBe(0);
+  });
+
+  test("draft ↔ in-review needs no approval", async () => {
+    write("content/specs/001-a/prd.md", prd("draft"));
+    commit("back to draft");
+    expect((await run({ GITLAB_API_TOKEN: "wrong" })).code).toBe(0);
   });
 });

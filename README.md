@@ -77,10 +77,13 @@ Take the next free number from `origin/main` when you start a spec. If someone e
 
 ## Approvals
 
-GitLab Free can't require approvals, so the `approval-gate` job does it ([ADR 0001](docs/adr/0001-path-based-approval-on-gitlab-free.md)). It fails an MR until each required group has approved it:
+GitLab Free can't require approvals, so the `approval-gate` job does it ([ADR 0001](docs/adr/0001-path-based-approval-on-gitlab-free.md)). It fails an MR until each required group has approved it. An MR that matches several rows needs every group listed:
 
 | MR changes | Needs approval from |
 |---|---|
 | any `content/specs/*/eng.md` | `tech` |
+| a spec's `status` → `approved` | `product_lead` |
+| a spec's `status` → `staging`, `internal` or `public` | `release` |
+| `draft` ↔ `in-review` | nobody |
 
 Group members are listed in [`.gitlab/approvers.yml`](.gitlab/approvers.yml), and the list on `main` is the one that counts, so an MR can't add its own approvers. The author's own approval never counts, and one person can't stand in for two groups. GitLab doesn't re-run pipelines when someone approves: after approving, retry the `approval-gate` job.

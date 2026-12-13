@@ -4,10 +4,13 @@
 // To gate something new (issues 06, 07), add a rule to RULES.
 
 import type { ApproverGroup, Approvers } from "./approvers";
+import type { StatusMove } from "./check-transitions";
+import type { Status } from "./frontmatter";
 
-/** What an MR changes. Later rules may add fields (e.g. status moves, issue 06). */
+/** What an MR changes. */
 export interface ChangeSet {
   files: string[]; // repo-relative, forward slashes
+  statusMoves: StatusMove[]; // specs whose status differs from main's
 }
 
 export interface Rule {
@@ -19,12 +22,31 @@ export interface Rule {
 
 const ENG_MD = /^content\/specs\/[^/]+\/eng\.md$/;
 
+/** The moves into `targets`, described as "path (from → to)". */
+function movesInto(targets: Status[]) {
+  return ({ statusMoves }: ChangeSet) =>
+    statusMoves
+      .filter((move) => targets.includes(move.to))
+      .map((move) => `${move.file} (${move.from ?? "new"} → ${move.to})`);
+}
+
 export const RULES: Rule[] = [
   {
     group: "tech",
     why: "changes engineering decisions (eng.md)",
     triggers: ({ files }) => files.filter((file) => ENG_MD.test(file)),
   },
+  {
+    group: "product_lead",
+    why: "approves a spec",
+    triggers: movesInto(["approved"]),
+  },
+  {
+    group: "release",
+    why: "moves a spec to a release stage",
+    triggers: movesInto(["staging", "internal", "public"]),
+  },
+  // draft ↔ in-review needs no gated approval.
 ];
 
 export interface Requirement {

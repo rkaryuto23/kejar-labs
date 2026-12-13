@@ -8,9 +8,11 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { evaluateGate, formatGate, requiredApprovals } from "./lib/approval-gate";
 import { APPROVERS_FILE, type Approvers, parseApprovers } from "./lib/approvers";
+import { statusMoves } from "./lib/check-transitions";
 import { parseArgs } from "./lib/cli-base";
 import { changedFiles, git } from "./lib/git";
 import { fetchApprovals, mergeRequestFromEnv } from "./lib/gitlab";
+import { readAtRef, readWorkingTree } from "./lib/specs";
 
 const JOB = "approval-gate";
 const RERUN =
@@ -44,9 +46,13 @@ const onBase = git(root, ["show", `${baseRef}:${APPROVERS_FILE}`]);
 if (onBase.ok) approvers = loadApprovers(onBase.stdout, `on ${baseRef}`);
 else console.log(`${JOB}: ${APPROVERS_FILE} isn't on ${baseRef} yet, so this branch's groups are used.`);
 
-const required = requiredApprovals({ files: changedFiles(root, baseRef) });
+// Status moves compare main's tip with the branch, like frontmatter-check: that is what merging changes.
+const required = requiredApprovals({
+  files: changedFiles(root, baseRef),
+  statusMoves: statusMoves(readAtRef(root, baseRef), readWorkingTree(root)),
+});
 if (required.length === 0) {
-  console.log(`${JOB}: no gated files changed; no approvals needed.`);
+  console.log(`${JOB}: nothing gated changed; no approvals needed.`);
   process.exit(0);
 }
 

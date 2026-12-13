@@ -1,7 +1,14 @@
 import { describe, expect, test } from "bun:test";
 import { evaluateGate, formatGate, requiredApprovals, type Requirement, type Rule } from "./approval-gate";
 import { type Approvers, parseApprovers } from "./approvers";
+import type { StatusMove } from "./check-transitions";
 import { fetchApprovals, mergeRequestFromEnv } from "./gitlab";
+
+const move = (from: StatusMove["from"], to: StatusMove["to"], folder = "001-a"): StatusMove => ({
+  file: `content/specs/${folder}/prd.md`,
+  from,
+  to,
+});
 
 const APPROVERS: Approvers = {
   product_lead: ["lead"],
@@ -52,13 +59,13 @@ describe("parseApprovers", () => {
 describe("requiredApprovals", () => {
   test("files outside the gated paths need nothing", () => {
     expect(
-      requiredApprovals({ files: ["README.md", "content/specs/001-a/prd.md", "content/specs/001-a/prototype/index.html"] }),
+      requiredApprovals({ files: ["README.md", "content/specs/001-a/prd.md", "content/specs/001-a/prototype/index.html"], statusMoves: [] }),
     ).toEqual([]);
   });
 
   test("an eng.md needs tech, listing every eng.md in one requirement", () => {
     expect(
-      requiredApprovals({ files: ["content/specs/001-a/eng.md", "content/specs/002-b/eng.md", "README.md"] }),
+      requiredApprovals({ files: ["content/specs/001-a/eng.md", "content/specs/002-b/eng.md", "README.md"], statusMoves: [] }),
     ).toEqual([
       {
         group: "tech",
@@ -70,7 +77,7 @@ describe("requiredApprovals", () => {
   });
 
   test("only a spec's own eng.md counts", () => {
-    expect(requiredApprovals({ files: ["content/eng.md", "content/specs/001-a/notes/eng.md", "docs/eng.md"] })).toEqual([]);
+    expect(requiredApprovals({ files: ["content/eng.md", "content/specs/001-a/notes/eng.md", "docs/eng.md"], statusMoves: [] })).toEqual([]);
   });
 
   test("rules for the same group merge into one requirement", () => {
@@ -80,10 +87,51 @@ describe("requiredApprovals", () => {
       { group: "tech", why: "c", triggers: () => ["z"] },
       { group: "release", why: "d", triggers: () => [] },
     ];
-    expect(requiredApprovals({ files: [] }, rules).map((r) => [r.group, r.reasons.length])).toEqual([
+    expect(requiredApprovals({ files: [], statusMoves: [] }, rules).map((r) => [r.group, r.reasons.length])).toEqual([
       ["tech", 2],
       ["product", 1],
     ]);
+  });
+});
+
+describe("requiredApprovals for status moves", () => {
+  const groupsFor = (...moves: StatusMove[]) =>
+    requiredApprovals({ files: [], statusMoves: moves }).map((r) => r.group);
+
+  test("draft ↔ in-review and a new spec in review need nothing", () => {
+    expect(groupsFor(move("draft", "in-review"), move("in-review", "draft", "002-b"), move(null, "in-review", "003-c"))).toEqual(
+      [],
+    );
+  });
+
+  test("→ approved needs the product lead", () => {
+    expect(requiredApprovals({ files: [], statusMoves: [move("in-review", "approved")] })).toEqual([
+      { group: "product_lead", reasons: [{ why: "approves a spec", triggers: ["content/specs/001-a/prd.md (in-review → approved)"] }] },
+    ]);
+  });
+
+  test("a spec created straight at approved still needs the product lead", () => {
+    expect(requiredApprovals({ files: [], statusMoves: [move(null, "approved")] })[0].reasons[0].triggers).toEqual([
+      "content/specs/001-a/prd.md (new → approved)",
+    ]);
+  });
+
+  test("each release stage needs release", () => {
+    expect(groupsFor(move("approved", "staging"))).toEqual(["release"]);
+    expect(groupsFor(move("staging", "internal"))).toEqual(["release"]);
+    expect(groupsFor(move("internal", "public"))).toEqual(["release"]);
+  });
+
+  test("an approval MR that also changes eng.md needs both product_lead and tech", () => {
+    expect(
+      requiredApprovals({ files: ["content/specs/001-a/eng.md"], statusMoves: [move("in-review", "approved")] }).map(
+        (r) => r.group,
+      ),
+    ).toEqual(["tech", "product_lead"]);
+  });
+
+  test("approving one spec and releasing another needs both groups", () => {
+    expect(groupsFor(move("in-review", "approved"), move("approved", "staging", "002-b"))).toEqual(["product_lead", "release"]);
   });
 });
 
@@ -142,6 +190,30 @@ describe("evaluateGate", () => {
         { group: "product", by: "dev.a" },
       ],
     });
+  });
+});
+
+describe("evaluateGate with status rules", () => {
+  test("→ approved passes only with the product lead, not the author", () => {
+    const required = need("product_lead");
+    expect(evaluateGate({ required, approvers: APPROVERS, approvedBy: ["dev.a", "manager"], author: "pm" }).ok).toBe(false);
+    expect(evaluateGate({ required, approvers: APPROVERS, approvedBy: ["lead"], author: "pm" }).ok).toBe(true);
+    expect(evaluateGate({ required, approvers: APPROVERS, approvedBy: ["lead"], author: "lead" }).ok).toBe(false);
+  });
+
+  test("a release stage passes only with a release member", () => {
+    const required = need("release");
+    expect(evaluateGate({ required, approvers: APPROVERS, approvedBy: ["lead"], author: "pm" }).ok).toBe(false);
+    expect(evaluateGate({ required, approvers: APPROVERS, approvedBy: ["manager"], author: "pm" }).ok).toBe(true);
+  });
+
+  test("combined rules need every group", () => {
+    const required = need("tech", "product_lead");
+    expect(evaluateGate({ required, approvers: APPROVERS, approvedBy: ["lead"], author: "pm" })).toMatchObject({
+      ok: false,
+      missing: [{ group: "tech" }],
+    });
+    expect(evaluateGate({ required, approvers: APPROVERS, approvedBy: ["lead", "dev.b"], author: "pm" }).ok).toBe(true);
   });
 });
 
