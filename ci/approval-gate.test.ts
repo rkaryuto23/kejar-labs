@@ -195,4 +195,30 @@ describe("approval-gate job", () => {
     commit("back to draft");
     expect((await run({ GITLAB_API_TOKEN: "wrong" })).code).toBe(0);
   });
+
+  test("a CONTEXT.md change needs one product and one tech approval from two people", async () => {
+    author = "dev.a";
+    write("content/CONTEXT.md", "# Glosarium\n\n**Siswa**: student\n");
+    commit("glossary");
+
+    let result = await run();
+    expect(result.output).toContain("✗ product: needs an approval from @pm");
+    expect(result.output).toContain("✗ tech: needs an approval from @dev.b");
+    expect(result.code).toBe(1);
+
+    approvedBy = ["dev.b"];
+    expect((await run()).code).toBe(1);
+
+    approvedBy = ["dev.b", "pm"];
+    expect((await run()).code).toBe(0);
+  });
+
+  test("changing approvers.yml itself needs product and tech", async () => {
+    write(".gitlab/approvers.yml", APPROVERS.replace("product: [pm]", "product: [pm, pm2]"));
+    commit("add pm2");
+    const { code, output } = await run();
+    expect(output).toContain("✗ product:");
+    expect(output).toContain("✗ tech:");
+    expect(code).toBe(1);
+  });
 });

@@ -22,6 +22,12 @@ export interface Rule {
 
 const ENG_MD = /^content\/specs\/[^/]+\/eng\.md$/;
 
+/** Files both teams depend on: one product and one tech approval (design §6). */
+export const SHARED_PATHS = ["content/CONTEXT.md", "content/adr/", ".claude/skills/", ".gitlab/"];
+const isShared = (file: string) =>
+  SHARED_PATHS.some((path) => (path.endsWith("/") ? file.startsWith(path) : file === path));
+const SHARED_WHY = "changes files both teams depend on";
+
 /** The moves into `targets`, described as "path (from → to)". */
 function movesInto(targets: Status[]) {
   return ({ statusMoves }: ChangeSet) =>
@@ -47,6 +53,9 @@ export const RULES: Rule[] = [
     triggers: movesInto(["staging", "internal", "public"]),
   },
   // draft ↔ in-review needs no gated approval.
+  // Shared files need two different people: one from product, one from tech.
+  { group: "product", why: SHARED_WHY, triggers: ({ files }) => files.filter(isShared) },
+  { group: "tech", why: SHARED_WHY, triggers: ({ files }) => files.filter(isShared) },
 ];
 
 export interface Requirement {

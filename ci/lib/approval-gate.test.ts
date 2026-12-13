@@ -193,6 +193,54 @@ describe("evaluateGate", () => {
   });
 });
 
+describe("requiredApprovals for shared files", () => {
+  const groupsFor = (...files: string[]) => requiredApprovals({ files, statusMoves: [] }).map((r) => r.group);
+
+  test.each([
+    "content/CONTEXT.md",
+    "content/adr/0001-keputusan.md",
+    ".claude/skills/to-spec/SKILL.md",
+    ".gitlab/approvers.yml",
+    ".gitlab/merge_request_templates/Default.md",
+  ])("%s needs product and tech", (file) => {
+    expect(groupsFor(file)).toEqual(["product", "tech"]);
+  });
+
+  test("look-alike paths don't count", () => {
+    expect(groupsFor("content/CONTEXT.md.bak", "content/adrs/x.md", "docs/adr/0001.md", ".claude/settings.json", "x/.gitlab/y")).toEqual(
+      [],
+    );
+  });
+
+  test("eng.md and a shared file need one tech approval, listing both reasons", () => {
+    const required = requiredApprovals({ files: ["content/CONTEXT.md", "content/specs/001-a/eng.md"], statusMoves: [] });
+    expect(required.map((r) => [r.group, r.reasons.map((reason) => reason.why)])).toEqual([
+      ["tech", ["changes engineering decisions (eng.md)", "changes files both teams depend on"]],
+      ["product", ["changes files both teams depend on"]],
+    ]);
+  });
+});
+
+describe("evaluateGate for shared files", () => {
+  const required = need("tech", "product");
+
+  test("needs one product and one tech approval", () => {
+    expect(evaluateGate({ required, approvers: APPROVERS, approvedBy: ["dev.b"], author: "x" }).ok).toBe(false);
+    expect(evaluateGate({ required, approvers: APPROVERS, approvedBy: ["pm"], author: "x" }).ok).toBe(false);
+    expect(evaluateGate({ required, approvers: APPROVERS, approvedBy: ["pm", "dev.b"], author: "x" }).ok).toBe(true);
+  });
+
+  test("one person in both groups can't satisfy both alone", () => {
+    expect(evaluateGate({ required, approvers: APPROVERS, approvedBy: ["dev.a"], author: "x" }).ok).toBe(false);
+  });
+
+  test("the author's approval counts for neither group", () => {
+    // pm is the author, so dev.a has to cover product and dev.b tech.
+    expect(evaluateGate({ required, approvers: APPROVERS, approvedBy: ["pm", "dev.b"], author: "pm" }).ok).toBe(false);
+    expect(evaluateGate({ required, approvers: APPROVERS, approvedBy: ["pm", "dev.a", "dev.b"], author: "pm" }).ok).toBe(true);
+  });
+});
+
 describe("evaluateGate with status rules", () => {
   test("→ approved passes only with the product lead, not the author", () => {
     const required = need("product_lead");
