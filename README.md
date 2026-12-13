@@ -90,7 +90,7 @@ GitLab Free can't require approvals, so the `approval-gate` job does it ([ADR 00
 | `draft` ↔ `in-review` | nobody |
 | `content/CONTEXT.md`, `content/adr/`, `.claude/skills/`, `.gitlab/` (including `approvers.yml`), `.gitlab-ci.yml`, `ci/` | one `product` and one `tech`, two different people |
 
-Group members are listed in [`.gitlab/approvers.yml`](.gitlab/approvers.yml), and the list on `main` is the one that counts, so an MR can't add its own approvers. The author's own approval never counts, and one person can't stand in for two groups. GitLab doesn't re-run pipelines when someone approves: after approving, retry the `approval-gate` job.
+Group members are listed in [`.gitlab/approvers.yml`](.gitlab/approvers.yml), and the list on `main` is the one that counts, so an MR can't add its own approvers. The author's own approval never counts, and one person can't stand in for two groups. GitLab doesn't re-run pipelines when someone approves: after approving or revoking, re-run the pipeline ([how](CONTRIBUTING.md#after-approving-an-mr-re-run-the-approval-check)).
 
 In an MR pipeline, `frontmatter-check`, `spec-id-unique` and `approval-gate` run the copy of `ci/` on the target branch, not the MR's, so an MR can't weaken the checks that judge it. A change to `ci/` takes effect once it is merged. Known gap: the pipeline file `.gitlab-ci.yml` itself still comes from the MR (see [issue 07](docs/issues/07-approval-gate-shared-files.md)).
 

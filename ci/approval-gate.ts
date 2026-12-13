@@ -16,8 +16,12 @@ import { fetchApprovals, mergeRequestFromEnv } from "./lib/gitlab";
 import { readAtRef, readWorkingTree } from "./lib/specs";
 
 const JOB = "approval-gate";
-const RERUN =
-  "GitLab doesn't re-run pipelines when someone approves: after approving, retry this job (or click Run pipeline on the MR).";
+// Keep in step with CONTRIBUTING.md ("After approving an MR, re-run the approval check").
+const RERUN = [
+  "GitLab doesn't re-run this check when someone approves.",
+  "After approving or revoking, open the MR's Pipelines tab and click Run pipeline,",
+  "or open this job in the latest pipeline and click Retry. See CONTRIBUTING.md.",
+].join("\n");
 
 function fail(message: string, code = 1): never {
   console.error(`${JOB}: ${message}`);

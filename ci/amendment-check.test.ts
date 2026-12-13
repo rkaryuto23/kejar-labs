@@ -121,6 +121,7 @@ describe("amendment-check job", () => {
     expect(output).toContain("no Affected issues section");
     expect(output).toContain("## Affected issues\n- #12");
     expect(output).toContain("Affected issues: none");
+    expect(output).toContain("click Retry on this job");
     expect(code).toBe(1);
   });
 

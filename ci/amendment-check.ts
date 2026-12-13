@@ -72,7 +72,7 @@ try {
   if (affected.kind === "problem") {
     fail(
       `${affected.problem}.\nAn amendment MR must say which issues the change affects, so their developers are told ` +
-        `when it merges. Add this to the MR description and re-run this job:\n\n${AFFECTED_ISSUES_EXAMPLE}`,
+        `when it merges. Add this to the MR description, then click Retry on this job (or Run pipeline on the MR):\n\n${AFFECTED_ISSUES_EXAMPLE}`,
     );
   }
   if (affected.kind === "none") {

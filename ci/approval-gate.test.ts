@@ -105,7 +105,8 @@ describe("approval-gate job", () => {
     expect(result.code).toBe(1);
     expect(result.output).toContain("✗ tech: needs an approval from @dev.a, @dev.b");
     expect(result.output).toContain("missing approval from: tech");
-    expect(result.output).toContain("retry this job");
+    expect(result.output).toContain("click Run pipeline");
+    expect(result.output).toContain("See CONTRIBUTING.md");
 
     approvedBy = ["dev.b"];
     result = await run();
