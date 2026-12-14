@@ -2,6 +2,23 @@
 
 Every change reaches `main` through a merge request (MR), and the MR can only merge when its pipeline passes. What the checks do is in the [README](README.md#ci-jobs).
 
+## Getting set up
+
+Once per computer. You need [git](https://git-scm.com/downloads), [Claude Code](https://code.claude.com/docs/en/setup) and [Bun](https://bun.sh) (the checks run with it).
+
+1. Install Bun. macOS or Linux: `curl -fsSL https://bun.sh/install | bash`. Windows (PowerShell): `powershell -c "irm bun.sh/install.ps1 | iex"`.
+2. Get kejar-lab, into a folder named `kejar-lab` so code-repo sessions can find it at `../kejar-lab`:
+
+   ```sh
+   git clone https://gitlab.com/idsdeveloper/kejar/labs.git kejar-lab
+   cd kejar-lab
+   bun run check   # should end without errors
+   ```
+
+3. Start Claude Code there (`claude`). The skills in `.claude/skills/` load by themselves: type `/` to see them.
+
+Writing a spec: talk the feature through with `/grill-with-docs`, then run `/to-spec`. Claude writes the file, checks it, and opens the MR for you.
+
 ## After approving an MR, re-run the approval check
 
 GitLab doesn't run the pipeline again when someone approves, so `approval-gate` stays red until it is re-run:
