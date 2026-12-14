@@ -24,7 +24,7 @@ Import into the kejar-lab GitLab project once issue 01 is done, in numeric order
 
 Labels to create in GitLab: `phase::1`, `afk`, `hitl`.
 
-Out of Phase 1: skills (Phase 2), the site (Phase 4). Prototype screenshots were dropped (ADR 0002).
+Out of Phase 1: skills (Phase 2), the site (Phase 4, below). Prototype screenshots were dropped (ADR 0002).
 
 ## Phase 2: skills
 
@@ -49,3 +49,21 @@ Changes to the design that came up after Phase 2 was built.
 | [19](19-approved-prototype-is-its-html.md) | The approved prototype is its HTML: drop screenshots, check class names | AFK | 14 |
 | [20](20-github-checks.md) | Temporary: run the checks on GitHub | AFK | — |
 | [21](21-doctor.md) | `bun run doctor`: check a computer's setup | AFK | — |
+
+## Phase 4: the site
+
+Source: design §9 and §12, [ADR 0003](../adr/0003-site-uses-pixels-react-from-a-pinned-checkout.md). Planned 2026-12-14. Labels to create in GitLab: `phase::4`. Everything that reads only `content/` can be built now; GitLab data and hosting wait for #01. Before #22: a tech team member agrees a Pixels pin and a read-only deploy token with the Pixels team.
+
+| # | Title | Type | Blocked by |
+|---|---|---|---|
+| [22](22-site-tracer.md) | Site tracer: `app/` with pinned Pixels, spec list from fixtures | HITL | — (Pixels access) |
+| [23](23-spec-page-prd-eng.md) | Spec page: PRD and Eng tabs | AFK | 22 |
+| [24](24-prototype-tab.md) | Prototype tab: iframe, theme and state | AFK | 23 |
+| [25](25-history-from-git.md) | History tab and "changed after approval", from git | AFK | 23 |
+| [26](26-glossary-and-decisions.md) | Glossary and Decisions | AFK | 22 |
+| [27](27-search.md) | Search (Ctrl+K) | AFK | 23, 26 |
+| [28](28-approval-gate-app.md) | `approval-gate`: `app/` needs one tech approval | AFK | — |
+| [29](29-app-build-ci.md) | `app-build` CI job and smoke test | HITL | 22 (deploy token) |
+| [30](30-gitlab-data.md) | GitLab data: Tiket tab, derived status, issue counts | AFK | 01, 23 |
+| [31](31-pages-deploy.md) | Pages deploy, schedule and access control | HITL | 01, 29 |
+| [32](32-phase-4-sign-off.md) | Phase 4 sign-off: the product lead tracks spec 001 | HITL | Phase 3, 30, 31 |

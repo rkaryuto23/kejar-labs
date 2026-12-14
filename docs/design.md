@@ -137,11 +137,12 @@ Issues live in the **kejar-lab** GitLab project, not in code repos.
 | `prd.md` → `status: approved` | Product lead |
 | `prd.md` / `prototype/` of an approved-or-later spec (amendment) | Product lead + affected issues listed |
 | `eng.md` | Tech team member |
+| `app/` (the site) | Tech team member |
 | Release stage change | Tech & product manager |
 | `CONTEXT.md`, `adr/`, `.claude/skills/`, `CLAUDE.md`, `.gitlab/` | One product + one tech |
 
 - The MR author's own approval does not count.
-- Other CI jobs: `frontmatter-check` (schema + allowed status transitions), `spec-id-unique`, `amendment-check` (label + affected-issues list), `prototype-check` (self-contained, Indonesian, state switcher, real Pixels class names).
+- Other CI jobs: `frontmatter-check` (schema + allowed status transitions), `spec-id-unique`, `amendment-check` (label + affected-issues list), `prototype-check` (self-contained, Indonesian, state switcher, real Pixels class names), `app-build` (the site builds and its tests pass, when `app/` or `content/` changes).
 
 See [ADR 0001](adr/0001-path-based-approval-on-gitlab-free.md).
 
@@ -167,16 +168,26 @@ Repo-local in `.claude/skills/`, named as in the deck. Loaded automatically in k
 
 ## 9. Website (`app/`)
 
-- **Stack:** Next.js App Router, `output: 'export'`, `@kejar-pixels/react`.
-- **Hosting:** GitLab Pages with access control (project members only). Rebuilt on every merge to `main` and on a 30-minute schedule; shows "last updated".
-- **Data:** `content/` files at build time + GitLab API (issues, tasks, MRs) with a read-only token.
-- **Pages (v1):**
-  1. **Spec list:** table and stage board; filters by stage, initiative, owner, repo; issue counts; "changed after approval" flag.
-  2. **Spec page:** tabs PRD · Prototype (iframe) · Eng · Tickets (slices, tasks, assignees, MRs) · History (approval, amendments, promotions).
-  3. **Glossary:** `CONTEXT.md`, searchable, with term → spec links.
-  4. **Decisions:** `adr/`.
-  - Global search (Ctrl+K).
-- **Out of v1:** editing, comments (use GitLab), roadmap/releases/product pages, MR branch previews (first v1.1 item), public prototype links.
+Planned 2026-12-14; built in issues 22–32 ([README](issues/README.md)). See [ADR 0003](adr/0003-site-uses-pixels-react-from-a-pinned-checkout.md).
+
+- **Stack:** Next.js App Router, `output: 'export'`, React 19, `@kejar-pixels/react` and `@kejar-pixels/tokens`, installed as Pixels' Quick Start describes (pixels.kejar.id, *Quick Start*): local tarballs packed from a Pixels checkout at `../kejar-pixels`. Root layout imports `tokens/fonts.css`, `tokens/tokens.css`, `react/styles.css`, in that order. No Tailwind.
+- **Pixels version:** one pinned Pixels tag or commit in `app/pixels.version`, used by local setup and CI alike. Upgrading Pixels is an MR that bumps the pin. CI clones Pixels with a read-only deploy token.
+- **Package:** `app/` has its own `package.json` and `bun.lock` and is **not** a root workspace, so the root `bun install`, `bun run check` and `bun run doctor` never need Pixels. `app/README.md` covers its setup.
+- **Agent guidance:** the Pixels `kejar-pixels` skill lives at `app/.claude/skills/kejar-pixels/SKILL.md` (copied verbatim, source and date noted), so it applies to site work and not to `/prototype`. `app/CLAUDE.md` names the checkout path.
+- **Theme:** follows the system setting, with a **Tema gelap** toggle remembered in the browser; dark is `data-theme="dark"` on `<html>`.
+- **Hosting:** GitLab Pages with access control (project members only). Rebuilt on every merge to `main` and on a 30-minute schedule; shows "last updated". Nothing is hosted before the GitLab project exists (#01): until then, `bun run dev` locally. No GitHub Pages.
+- **Data:** `content/` files and git history at build time (full clone) + GitLab API (issues, tasks, MRs) with a read-only token. All GitLab reads sit behind one data module that returns nothing until the GitLab project exists. In development and tests the site reads `app/fixtures/` instead of `content/`, so no fake spec enters `content/`.
+- **Markdown:** rendered at build time with remark/rehype (GFM), elements mapped to Pixels components (`table`, `code-block`, `link`, `info-box`) and Pixels typography. No Markdown parsing in the browser.
+- **Pages (v1)** (site text Indonesian; base path from an environment variable):
+  1. **Spec list** (`/`): table grouped by stage with `status-label`; filters by stage, initiative, owner, repo; issue counts; "changed after approval" flag. (No stage board: Pixels has no pattern for one.)
+  2. **Spec page** (`/specs/NNN-slug/`): tabs as paths: PRD (index) · `prototipe` · `eng` · `tiket` (slices, tasks, assignees, MRs) · `riwayat` (approval, amendments, promotions).
+     - **Prototipe:** the prototype in an iframe, served from the same origin. The site sets the prototype's `data-theme` to match its own, and passes its hash through, so `prototipe#keadaan=kosong` opens one state. Prototypes themselves are unchanged and keep `pixels.kejar.id/styles.css` (§7).
+     - **Riwayat** and "changed after approval" come from **git**: the approval is the commit that set `status: approved`, amendments are later commits touching `prd.md` or `prototype/`, promotions are later status changes. GitLab adds the MR link and approver once available.
+  3. **Glossary** (`/glosarium`): `CONTEXT.md`, searchable; each term lists **Dipakai di**: specs whose `prd.md` contains the term or an alias as a whole word, case-insensitive.
+  4. **Decisions** (`/keputusan`): `adr/`.
+  - Global search (Ctrl+K): a JSON index built at build time (spec titles, PRD and Eng text, glossary terms, ADRs), searched in the browser (e.g. MiniSearch), shown in a Pixels `modal` with `search-field` and `list-item`.
+- **Tests:** `bun test` on the data layer (frontmatter, git history, search index, term links) against fixtures; one Playwright smoke test of the built export (keyboard, both themes, 390px). CI job `app-build` runs them when `app/**` or `content/**` changes, so a spec that breaks the site fails its own MR. GitLab only; not added to the temporary GitHub workflow.
+- **Out of v1:** editing, comments (use GitLab), roadmap/releases/product pages, MR branch previews (first v1.1 item), public prototype links, a stage board.
 
 ## 10. Tooling constraints
 
@@ -203,5 +214,6 @@ Repo-local in `.claude/skills/`, named as in the deck. Loaded automatically in k
 ## 13. Follow-ups
 
 - Update Pixels `site/docs/guides/how-we-work.md`: it names kejar-lab but describes PRD → features → stories with per-story acceptance criteria.
-- Ask the Pixels team for versioned `/v{N}/` asset paths.
+- Ask the Pixels team for versioned `/v{N}/` asset paths, and to publish `@kejar-pixels/react` and `@kejar-pixels/tokens` to a package registry, so the site no longer needs a Pixels checkout to build.
+- Report two Pixels design gaps from the site: a stage board, and a command palette (search was composed from `modal`, `search-field`, `list-item`).
 - Revisit `kejar-produk-docs` after v1.
