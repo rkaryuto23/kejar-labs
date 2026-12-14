@@ -72,6 +72,16 @@ skills-check:
   script:
     - *run-check
 
+# Every spec's prototype/index.html links Pixels' stylesheet, loads nothing else from the network,
+# is in Indonesian and has a state switcher (design §7, issue 14).
+prototype-check:
+  stage: check
+  needs: []
+  variables:
+    CHECK: ci/prototype-check.ts
+  script:
+    - *run-check
+
 # Catches two branches taking the same next spec number: once one merges, the other is blocked.
 spec-id-unique:
   stage: check
