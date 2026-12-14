@@ -48,3 +48,4 @@ Changes to the design that came up after Phase 2 was built.
 |---|---|---|---|
 | [19](19-approved-prototype-is-its-html.md) | The approved prototype is its HTML: drop screenshots, check class names | AFK | 14 |
 | [20](20-github-checks.md) | Temporary: run the checks on GitHub | AFK | — |
+| [21](21-doctor.md) | `bun run doctor`: check a computer's setup | AFK | — |

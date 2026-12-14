@@ -20,7 +20,8 @@ Once per computer. You need [git](https://git-scm.com/downloads), [Claude Code](
    ```sh
    git clone https://gitlab.com/idsdeveloper/kejar/labs.git kejar-lab
    cd kejar-lab
-   bun run check   # should end without errors
+   bun install
+   bun run doctor  # checks every step above; fix what it marks ✗
    ```
 
 5. Start Claude Code there (`claude`). The skills in `.claude/skills/` load by themselves: type `/` to see them.
@@ -34,7 +35,7 @@ All in one Claude Code session in the `kejar-lab` folder. Write to Claude in Ind
 3. **`/prototype`**: Claude builds the screens as one HTML page in the spec folder, with buttons to switch between states (empty, full, error, …). Open the file in your browser (double-click it), click through every state, and tell Claude what to change.
 4. **Open the merge request**: Claude asks before pushing; say yes. GitLab answers with the MR link. The `approval-gate` check stays red until the right people approve: that is expected (see "CI jobs" in the README for who).
 
-If a push is refused with "Authentication failed" or "403", the token from step 3 of setup is missing, expired or lacks `write_repository`, or you aren't a project member yet.
+If a push is refused with "Authentication failed" or "403", the token from step 3 of setup is missing, expired or lacks `write_repository`, or you aren't a project member yet. `bun run doctor` checks this without pushing anything.
 
 ### Developers
 
@@ -50,7 +51,7 @@ The kejar-lab skills (`/to-eng`, `/to-tickets`, …) load from the added folder.
 { "env": { "CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD": "1" } }
 ```
 
-The kejar-lab skills read `CLAUDE.md` themselves anyway; the setting makes its rules apply to the rest of the session too.
+Run `bun run doctor --dev` in kejar-lab to check this and the token below. The kejar-lab skills read `CLAUDE.md` themselves anyway; the setting makes its rules apply to the rest of the session too.
 
 `/to-tickets`, `/implement` and `/implement-spec` talk to the kejar-lab GitLab project with your own personal access token, in `GITLAB_TOKEN` (GitLab → avatar → Edit profile → Access tokens). `read_api` is enough to implement; publishing tickets needs `api`. Export it in the shell you start Claude Code from; never paste it into the chat.
 

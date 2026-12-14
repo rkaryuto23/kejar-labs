@@ -12,7 +12,7 @@ While kejar-lab lives on GitHub (until #01 gives the GitLab project), pull reque
 - [x] Same Bun version as local work (1.4.4), `bun install --frozen-lockfile`, full git history (the checks compare with `origin/main`)
 - [x] Read-only token (`permissions: contents: read`); a newer push cancels the older run
 - [x] Marked temporary in the file and the README, with what differs from GitLab
-- [ ] Green on its first pull request
+- [x] Green on its first pull request (PR #3, every step passed)
 
 ## Differences from the GitLab pipeline
 

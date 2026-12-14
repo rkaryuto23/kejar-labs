@@ -6,7 +6,7 @@ Phase 2 is done when a product person, on their own machine with Claude Code, ru
 
 - [ ] The GitLab project is set up (#01) and the CI jobs run on MRs.
 - [ ] The product person is a project member (Developer or above). On GitLab.com Free, a private top-level group can have at most 5 members.
-- [ ] They have done "Getting set up" in `CONTRIBUTING.md` on their own: git name and email, a GitLab token for git, the clone, and `bun run check` ending without errors. Note anything they had to ask about: that counts as a finding too.
+- [ ] They have done "Getting set up" in `CONTRIBUTING.md` on their own, and `bun run doctor` ends with "Ready": git name and email, a GitLab token for git, the clone, dependencies, Claude Code. Note anything they had to ask about: that counts as a finding too.
 - [ ] A **small real feature** is chosen: one screen or flow, a few user stories, one or two repos. Not a toy, not a whole initiative.
 - [ ] An observer is booked: someone who watches and writes notes, and doesn't help.
 
