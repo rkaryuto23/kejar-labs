@@ -19,7 +19,7 @@ Based on Matt Pocock's `grill-with-docs`, `grilling` and `domain-modeling` (MIT)
 
 ## Status
 
-Built (2026-12-14): `CLAUDE.md`; `.claude/skills/grill-with-docs`, `grilling`, `domain-modeling` (with `CONTEXT-FORMAT.md` and `ADR-FORMAT.md`); `.claude/skills/CREDITS.md`; `ci/lib/skills.ts`, `ci/lib/read-skills.ts`, `ci/skills-check.ts` and the `skills-check` job. `CLAUDE.md` was added to the shared files that need product + tech approval. 247 tests pass. The hand trial of `/grill-with-docs` is still open: it needs a real interactive session.
+Built (2026-12-14): `CLAUDE.md`; `.claude/skills/grill-with-docs`, `grilling`, `domain-modeling` (with `CONTEXT-FORMAT.md` and `ADR-FORMAT.md`); `.claude/skills/CREDITS.md`; `ci/lib/skills.ts`, `ci/lib/read-skills.ts`, `ci/skills-check.ts` and the `skills-check` job. `CLAUDE.md` was added to the shared files that need product + tech approval. 248 tests pass. The hand trial of `/grill-with-docs` is still open: it needs a real interactive session.
 
 Two choices made here, open to review: ADRs are written in English (design §3.3 doesn't say), and a replaced ADR is marked `superseded by NNNN` instead of deleted (upstream deletes it; the site's Keputusan page shows replaced decisions).
 
