@@ -54,6 +54,7 @@ Summarize in a few lines: the spec number and title, how many user stories, what
 1. Commit: `git add content/` then `git commit -m "Spec NNN: <title>"`.
 2. Ask the user before pushing: pushing makes the spec visible to the team.
 3. Push and open the MR in one step: `git push -u origin HEAD -o merge_request.create -o merge_request.target=main -o "merge_request.title=Spec NNN: <title>"`. GitLab replies with the MR link; give it to the user.
+   If the push is refused for login ("Authentication failed", "403", "could not read Username"), don't try other ways to sign in: point the user to "Getting set up" in `CONTRIBUTING.md` (a GitLab token with `write_repository`, and project membership). Never ask for the token in the chat. The commit is safe locally; push again once they are set up.
 4. Tell them, in plain words:
    - the spec is a **draft**: it can be merged as it is, so work isn't lost, and nobody has to approve a draft unless it changed `CONTEXT.md`;
    - the next step is usually `/prototype`, on the same branch;

@@ -4,10 +4,18 @@ Every change reaches `main` through a merge request (MR), and the MR can only me
 
 ## Getting set up
 
-Once per computer. You need [git](https://git-scm.com/downloads), [Claude Code](https://code.claude.com/docs/en/setup) and [Bun](https://bun.sh) (the checks run with it).
+Once per computer. You need [git](https://git-scm.com/downloads), [Claude Code](https://code.claude.com/docs/en/setup) and [Bun](https://bun.sh) (the checks run with it), and to be a member of the [kejar-lab GitLab project](https://gitlab.com/idsdeveloper/kejar/labs) (ask the tech lead to add you as Developer or above).
 
 1. Install Bun. macOS or Linux: `curl -fsSL https://bun.sh/install | bash`. Windows (PowerShell): `powershell -c "irm bun.sh/install.ps1 | iex"`.
-2. Get kejar-lab, into a folder named `kejar-lab` so code-repo sessions can find it at `../kejar-lab`:
+2. Tell git who you are, if you never have (your commits carry this):
+
+   ```sh
+   git config --global user.name "Your Name"
+   git config --global user.email "you@kejar.id"
+   ```
+
+3. Create a GitLab token for git: GitLab → your avatar → **Edit profile** → **Access tokens** → **Add new token**, with the scopes `read_repository` and `write_repository`. Copy it somewhere safe. When git asks for a password (the first clone or push), paste this token, not your GitLab password; git remembers it after that. Never paste it into a Claude chat.
+4. Get kejar-lab, into a folder named `kejar-lab` so code-repo sessions can find it at `../kejar-lab`:
 
    ```sh
    git clone https://gitlab.com/idsdeveloper/kejar/labs.git kejar-lab
@@ -15,9 +23,18 @@ Once per computer. You need [git](https://git-scm.com/downloads), [Claude Code](
    bun run check   # should end without errors
    ```
 
-3. Start Claude Code there (`claude`). The skills in `.claude/skills/` load by themselves: type `/` to see them.
+5. Start Claude Code there (`claude`). The skills in `.claude/skills/` load by themselves: type `/` to see them.
 
-Writing a spec: talk the feature through with `/grill-with-docs`, then run `/to-spec`. Claude writes the file, checks it, and opens the MR for you.
+### Product: your first spec
+
+All in one Claude Code session in the `kejar-lab` folder. Write to Claude in Indonesian or English, whichever you like; ask it to explain anything.
+
+1. **`/grill-with-docs`**: describe the feature in a few sentences. Claude asks questions one at a time until the plan is clear, and adds new terms to the glossary as you agree them.
+2. **`/to-spec`**: Claude writes `content/specs/NNN-slug/prd.md` from the conversation (the next free number, `status: draft`) and shows it to you. The first time, it asks for your GitLab username. Read it and ask for changes.
+3. **`/prototype`**: Claude builds the screens as one HTML page in the spec folder, with buttons to switch between states (empty, full, error, …). Open the file in your browser (double-click it), click through every state, and tell Claude what to change.
+4. **Open the merge request**: Claude asks before pushing; say yes. GitLab answers with the MR link. The `approval-gate` check stays red until the right people approve: that is expected (see "CI jobs" in the README for who).
+
+If a push is refused with "Authentication failed" or "403", the token from step 3 of setup is missing, expired or lacks `write_repository`, or you aren't a project member yet.
 
 ### Developers
 

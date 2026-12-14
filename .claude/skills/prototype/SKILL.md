@@ -56,5 +56,5 @@ Put the screen **inside a realistic Kejar page**: navigation, page header and re
 ### 6. Save
 
 1. Commit on the spec's branch: `git add content/` then `git commit -m "Spec NNN: prototype"`.
-2. Ask before pushing. If the branch already has an MR, `git push` adds the prototype to it; otherwise push as `/to-spec` does, with `-o merge_request.create`.
+2. Ask before pushing. If the branch already has an MR, `git push` adds the prototype to it; otherwise push as `/to-spec` does, with `-o merge_request.create`. If the push is refused for login, handle it as `/to-spec` says.
 3. Tell the user, in plain words: which states the prototype shows, anything that is "not final in Pixels yet", and that reviewers can link straight to a state with `#keadaan=<id>` at the end of the address.

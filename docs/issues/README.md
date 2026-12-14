@@ -38,4 +38,4 @@ Source: design §8 and §12. Labels to create in GitLab: `phase::2`. Built on Gi
 | [15](15-to-eng.md) | `/to-eng`: write `eng.md` from the code | AFK | 12 |
 | [16](16-to-tickets.md) | `/to-tickets`: slices as GitLab issues | AFK | 12 (01 for the proof) |
 | [17](17-implement.md) | `/implement`, `/implement-spec` and `tdd` | AFK | 16 |
-| [18](18-phase-2-sign-off.md) | Phase 2 sign-off: a product person runs the skills unaided | HITL | 13, 14 |
+| [18](18-phase-2-sign-off.md) | Phase 2 sign-off: a product person runs the skills unaided | HITL | 13, 14, 01 |
