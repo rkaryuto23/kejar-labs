@@ -25,5 +25,5 @@ Kejar's internal home for product specs. Product writes specs and prototypes her
 - `/prototype`: build the spec's Pixels HTML prototype with a state switcher.
 - `/to-eng NNN` (from a code repo, with kejar-lab added): write the spec's `eng.md` from the code.
 - `/to-tickets NNN`: agree vertical slices, then publish them as GitLab issues (drafts in `.tickets/NNN/`, not committed).
-
-Later (design §8): `/implement`, `/implement-spec`.
+- `/implement <issue>` (from a code repo): build one ticket test-first (`tdd`) and commit it with its closing reference.
+- `/implement-spec NNN` (from a code repo): build all of a spec's tickets on one integration branch per repo, working the frontier.

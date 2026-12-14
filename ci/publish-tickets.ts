@@ -8,8 +8,7 @@
 
 import { basename, resolve } from "node:path";
 import { formatReports } from "./lib/check-specs";
-import { git } from "./lib/git";
-import { projectFromRemote } from "./lib/gitlab";
+import { kejarLabProject } from "./lib/kejar-lab-project";
 import { describePlan, loadDrafts, publishTickets } from "./lib/publish-tickets";
 import { atLeast, specInfo } from "./lib/spec-info";
 
@@ -32,10 +31,9 @@ const lookup = specInfo(root, number);
 if (!lookup.ok) fail(lookup.message);
 const info = lookup.ok ? lookup.spec : (null as never);
 
-const remote = git(root, ["remote", "get-url", "origin"]);
-const fromRemote = remote.ok ? projectFromRemote(remote.stdout) : null;
-const webUrl = (process.env.KEJAR_LAB_GITLAB_URL ?? fromRemote?.webUrl ?? "https://gitlab.com").replace(/\/$/, "");
-const path = process.env.KEJAR_LAB_PROJECT ?? fromRemote?.path ?? fail("can't tell the GitLab project: kejar-lab has no origin remote. Set KEJAR_LAB_PROJECT.");
+const project = kejarLabProject(root);
+if (!project.ok) fail(project.message);
+const { webUrl, path } = project.ok ? project : (null as never);
 const spec = {
   number: info.number,
   title: info.title ?? "",
@@ -61,7 +59,7 @@ if (!publish) {
   process.exit(0);
 }
 if (notReady.length) fail(`not publishing: ${notReady.join("; ")}.`);
-const token = process.env.GITLAB_TOKEN ?? fail("GITLAB_TOKEN is not set: create a personal access token with the api scope.");
+const token = process.env.GITLAB_TOKEN || fail("GITLAB_TOKEN is not set: create a personal access token with the api scope.");
 
 console.log("");
 try {

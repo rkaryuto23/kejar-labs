@@ -271,3 +271,44 @@ export function projectFromRemote(url: string): { webUrl: string; apiUrl: string
   const [, host, path] = match;
   return { webUrl: `https://${host}`, apiUrl: `https://${host}/api/v4`, path };
 }
+
+// ── Reading issues and tasks back, for ticket-info and spec-tickets (issue 17). ──
+
+export interface IssueRecord {
+  iid: number;
+  title: string;
+  open: boolean;
+  labels: string[];
+  description: string;
+  webUrl: string;
+  type: string; // "issue", "task", …
+}
+
+function toRecord(raw: Record<string, unknown>): IssueRecord {
+  return {
+    iid: Number(raw.iid),
+    title: String(raw.title ?? ""),
+    open: raw.state !== "closed",
+    labels: Array.isArray(raw.labels) ? raw.labels.map(String) : [],
+    description: String(raw.description ?? ""),
+    webUrl: String(raw.web_url ?? ""),
+    type: String(raw.issue_type ?? "issue"),
+  };
+}
+
+/** One issue or task by its number, or null if the project has none. */
+export async function getIssue(project: ProjectRef, iid: number, fetchFn: Fetch = fetch): Promise<IssueRecord | null> {
+  const raw = await call(fetchFn, project, `/issues/${iid}`, { allow404: true });
+  return raw === null ? null : toRecord(raw as Record<string, unknown>);
+}
+
+/** Every issue matching the query (open and closed), a page of 100 at a time. */
+export async function listIssues(project: ProjectRef, query: Record<string, string>, fetchFn: Fetch = fetch): Promise<IssueRecord[]> {
+  const all: IssueRecord[] = [];
+  for (let page = 1; ; page++) {
+    const params = new URLSearchParams({ state: "all", ...query, per_page: "100", page: String(page) });
+    const raw = (await call(fetchFn, project, `/issues?${params}`)) as Record<string, unknown>[];
+    all.push(...raw.map(toRecord));
+    if (raw.length < 100) return all;
+  }
+}

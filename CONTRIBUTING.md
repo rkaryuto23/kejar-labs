@@ -35,6 +35,8 @@ The kejar-lab skills (`/to-eng`, `/to-tickets`, …) load from the added folder.
 
 The kejar-lab skills read `CLAUDE.md` themselves anyway; the setting makes its rules apply to the rest of the session too.
 
+`/to-tickets`, `/implement` and `/implement-spec` talk to the kejar-lab GitLab project with your own personal access token, in `GITLAB_TOKEN` (GitLab → avatar → Edit profile → Access tokens). `read_api` is enough to implement; publishing tickets needs `api`. Export it in the shell you start Claude Code from; never paste it into the chat.
+
 ## After approving an MR, re-run the approval check
 
 GitLab doesn't run the pipeline again when someone approves, so `approval-gate` stays red until it is re-run:
