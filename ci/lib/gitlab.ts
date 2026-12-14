@@ -170,3 +170,104 @@ export function mergeRequestFromEnv(
   const mr = Object.fromEntries(vars.map(([key, name]) => [key, env[name]])) as unknown as MergeRequestRef;
   return { ok: true, mr: { ...mr, tokenVar } };
 }
+
+// ── Issues and child tasks, for publish-tickets (issue 16). The project is given by full path. ──
+
+export async function createIssue(
+  project: ProjectRef,
+  issue: { title: string; description: string; labels: string[] },
+  fetchFn: Fetch = fetch,
+): Promise<{ iid: number; webUrl: string }> {
+  const created = (await call(fetchFn, project, "/issues", {
+    method: "POST",
+    body: { title: issue.title, description: issue.description, labels: issue.labels.join(",") },
+  })) as { iid?: unknown; web_url?: unknown };
+  const iid = Number(created.iid);
+  if (!Number.isInteger(iid)) throw new Error("GitLab API: the new issue has no iid");
+  return { iid, webUrl: String(created.web_url ?? "") };
+}
+
+export async function addIssueLabels(project: ProjectRef, iid: number, labels: string[], fetchFn: Fetch = fetch): Promise<void> {
+  await call(fetchFn, project, `/issues/${iid}`, { method: "PUT", body: { add_labels: labels.join(",") } });
+}
+
+async function graphql(fetchFn: Fetch, project: ProjectRef, query: string, variables: Record<string, unknown>): Promise<Record<string, unknown>> {
+  const url = `${project.apiUrl.replace(/\/api\/v4\/?$/, "")}/api/graphql`;
+  const response = await fetchFn(url, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${project.token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ query, variables }),
+  });
+  if (!response.ok) {
+    const hint = response.status === 401 || response.status === 403 ? ` (check that ${project.tokenVar ?? "the token"} is set, not expired, and has the api scope)` : "";
+    throw new Error(`GitLab GraphQL answered ${response.status} ${response.statusText}${hint}`);
+  }
+  const result = (await response.json()) as { data?: Record<string, unknown>; errors?: { message: string }[] };
+  if (result.errors?.length) throw new Error(`GitLab GraphQL: ${result.errors.map((e) => e.message).join("; ")}`);
+  return result.data ?? {};
+}
+
+/**
+ * Creates a Task work item as a child of issue `parentIid` (GitLab Free has tasks; the REST API
+ * can't set a parent, so this uses GraphQL). `project.projectId` must be the full path.
+ */
+export async function createChildTask(
+  project: ProjectRef,
+  parentIid: number,
+  task: { title: string; description: string; labels: string[] },
+  fetchFn: Fetch = fetch,
+): Promise<{ iid: number; webUrl: string }> {
+  // The parent's work-item id is its REST issue id: GitLab's work-item lookups
+  // by iid are experimental, the issue API is not.
+  const parent = (await call(fetchFn, project, `/issues/${parentIid}`, { allow404: true })) as { id?: number } | null;
+  if (!parent?.id) throw new Error(`GitLab: can't find issue #${parentIid} to attach a task to`);
+  const parentId = `gid://gitlab/WorkItem/${parent.id}`;
+
+  const found = await graphql(
+    fetchFn,
+    project,
+    `query KejarTaskType($path: ID!) {
+      project(fullPath: $path) { workItemTypes(name: TASK) { nodes { id } } }
+    }`,
+    { path: project.projectId },
+  );
+  const proj = found.project as { workItemTypes?: { nodes?: { id: string }[] } } | null;
+  const taskTypeId = proj?.workItemTypes?.nodes?.[0]?.id;
+  if (!proj) throw new Error(`GitLab GraphQL: no project ${project.projectId}, or the token can't see it`);
+  if (!taskTypeId) throw new Error("GitLab GraphQL: the project has no Task work item type");
+
+  const created = await graphql(
+    fetchFn,
+    project,
+    `mutation KejarTask($input: WorkItemCreateInput!) {
+      workItemCreate(input: $input) { workItem { iid webUrl } errors }
+    }`,
+    {
+      input: {
+        namespacePath: project.projectId,
+        title: task.title,
+        workItemTypeId: taskTypeId,
+        descriptionWidget: { description: task.description },
+        hierarchyWidget: { parentId },
+      },
+    },
+  );
+  const result = created.workItemCreate as { workItem?: { iid?: string; webUrl?: string }; errors?: string[] } | null;
+  if (result?.errors?.length) throw new Error(`GitLab GraphQL: ${result.errors.join("; ")}`);
+  const iid = Number(result?.workItem?.iid);
+  if (!Number.isInteger(iid)) throw new Error("GitLab GraphQL: the new task has no iid");
+  // Labels by name through REST: a task is an issue there too.
+  if (task.labels.length) await addIssueLabels(project, iid, task.labels, fetchFn);
+  return { iid, webUrl: String(result?.workItem?.webUrl ?? "") };
+}
+
+/** The GitLab project a clone points at, from its remote URL (https or ssh). */
+export function projectFromRemote(url: string): { webUrl: string; apiUrl: string; path: string } | null {
+  const trimmed = url.trim().replace(/\.git$/, "");
+  const https = trimmed.match(/^https?:\/\/(?:[^@/]+@)?([^/]+)\/(.+)$/);
+  const ssh = trimmed.match(/^(?:ssh:\/\/)?git@([^:/]+)[:/](.+)$/);
+  const match = https ?? ssh;
+  if (!match) return null;
+  const [, host, path] = match;
+  return { webUrl: `https://${host}`, apiUrl: `https://${host}/api/v4`, path };
+}

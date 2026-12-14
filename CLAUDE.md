@@ -24,5 +24,6 @@ Kejar's internal home for product specs. Product writes specs and prototypes her
 - `/to-spec`: turn the conversation into `prd.md` (next number, `status: draft`) and open its MR.
 - `/prototype`: build the spec's Pixels HTML prototype with a state switcher.
 - `/to-eng NNN` (from a code repo, with kejar-lab added): write the spec's `eng.md` from the code.
+- `/to-tickets NNN`: agree vertical slices, then publish them as GitLab issues (drafts in `.tickets/NNN/`, not committed).
 
-Later (design §8): `/to-tickets`, `/implement`, `/implement-spec`.
+Later (design §8): `/implement`, `/implement-spec`.
