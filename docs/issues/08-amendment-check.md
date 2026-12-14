@@ -31,7 +31,7 @@ How it decides:
 - **What counts:** the `prd.md` text (the `status:` line ignored) or any file under `prototype/` of a spec that is `approved` or later on main's tip or where the branch started. So release moves (`approved → staging`), slug renames and `eng.md` changes are not amendments.
 - **Compared with where the branch started,** by spec number and path, so a stale branch isn't blamed for an amendment main made meanwhile.
 - **Label:** added when the MR amends, removed if a later push undoes the amendment. #09 can rely on it.
-- **Affected issues:** a heading (`## Affected issues` and a list) or an inline line (`Affected issues: #12, #15`). Accepts `#12`, `idsdeveloper/kejar/kejar-lab#12` or the issue URL; rejects other projects' issues and MRs; `none` must be written out. Each issue is checked to exist through the API.
+- **Affected issues:** a heading (`## Affected issues` and a list) or an inline line (`Affected issues: #12, #15`). Accepts `#12`, `idsdeveloper/kejar/labs#12` or the issue URL; rejects other projects' issues and MRs; `none` must be written out. Each issue is checked to exist through the API.
 
 Needs a second token, `GITLAB_WRITE_TOKEN` (api scope), to set the label; #01 now asks for it. #01 also now says the tokens must be **masked but not protected**: GitLab hides protected variables from MR pipelines on unprotected branches, so the original instruction would have broken `approval-gate` too.
 

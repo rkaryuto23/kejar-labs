@@ -123,7 +123,7 @@ Issues live in the **kejar-lab** GitLab project, not in code repos.
 - **Cross-repo slices:** one slice issue with one **child task per repo**. Rules:
   1. The API contract is written in `eng.md` before coding; front-end work can start against a mock.
   2. API changes merge first and are additive only.
-  3. Each code MR closes its own task (`Closes idsdeveloper/kejar/kejar-lab#N`); the slice issue is closed only after end-to-end verification of its acceptance criteria.
+  3. Each code MR closes its own task (`Closes idsdeveloper/kejar/labs#N`); the slice issue is closed only after end-to-end verification of its acceptance criteria.
 - Single-repo slices have no child tasks; the code MR closes the issue directly.
 
 ## 6. Governance (GitLab Free)
@@ -139,7 +139,7 @@ Issues live in the **kejar-lab** GitLab project, not in code repos.
 | `prd.md` / `prototype/` of an approved-or-later spec (amendment) | Product lead + affected issues listed |
 | `eng.md` | Tech team member |
 | Release stage change | Tech & product manager |
-| `CONTEXT.md`, `adr/`, `.claude/skills/`, `.gitlab/` | One product + one tech |
+| `CONTEXT.md`, `adr/`, `.claude/skills/`, `CLAUDE.md`, `.gitlab/` | One product + one tech |
 
 - The MR author's own approval does not count.
 - Other CI jobs: `frontmatter-check` (schema + allowed status transitions), `spec-id-unique`, `amendment-check` (label + affected-issues list), `prototype-screenshots` (on approval).

@@ -15,6 +15,7 @@ content/                 ← what the team writes (the site renders this later)
         └── prototype/   ← standalone HTML prototype
 docs/                    ← about kejar-lab itself: design, ADRs, build issues
 ci/                      ← CI scripts (TypeScript, run with Bun) and their unit tests
+.claude/skills/          ← workflow skills shared by everyone (see CLAUDE.md)
 .gitlab/approvers.yml    ← who is in each approver group
 .gitlab-ci.yml           ← the pipeline; "Pipelines must succeed" blocks merges on failure
 ```
@@ -42,6 +43,8 @@ These six fields are the only ones allowed. `in-development` is never written: i
 |---|---|
 | `unit-tests` | type-check and `bun test` over `ci/` |
 | `frontmatter-check` | every spec's `prd.md` follows the contract above, and each `status` change is a legal move compared with `main` (see below) |
+| `skills-check` | every folder in `.claude/skills/` is a loadable skill: `SKILL.md` with a matching name and a description, and no broken links |
+| `prototype-check` | each spec's `prototype/index.html` links Pixels' stylesheet, loads nothing else from the network, has `lang="id"` and a state switcher |
 | `spec-id-unique` | no two spec folders share a number, and a branch can't take a number that `main` gave to another spec after the branch started (see below) |
 | `amendment-check` | MR pipelines only: an MR that amends an approved spec gets the `amendment` label and must list its Affected issues (see below) |
 | `amendment-notify` | on `main` after an amendment MR merges: comments on each of its Affected issues, once |
@@ -88,7 +91,7 @@ GitLab Free can't require approvals, so the `approval-gate` job does it ([ADR 00
 | a spec's `status` → `staging`, `internal` or `public` | `release` |
 | `prd.md` (other than `status`) or `prototype/` of a spec that is `approved` or later (an amendment) | `product_lead` |
 | `draft` ↔ `in-review` | nobody |
-| `content/CONTEXT.md`, `content/adr/`, `.claude/skills/`, `.gitlab/` (including `approvers.yml`), `.gitlab-ci.yml`, `ci/` | one `product` and one `tech`, two different people |
+| `content/CONTEXT.md`, `content/adr/`, `.claude/skills/`, `CLAUDE.md`, `.gitlab/` (including `approvers.yml`), `.gitlab-ci.yml`, `ci/` | one `product` and one `tech`, two different people |
 
 Group members are listed in [`.gitlab/approvers.yml`](.gitlab/approvers.yml), and the list on `main` is the one that counts, so an MR can't add its own approvers. The author's own approval never counts, and one person can't stand in for two groups. GitLab doesn't re-run pipelines when someone approves: after approving or revoking, re-run the pipeline ([how](CONTRIBUTING.md#after-approving-an-mr-re-run-the-approval-check)).
 

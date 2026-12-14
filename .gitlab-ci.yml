@@ -63,6 +63,25 @@ frontmatter-check:
     - *fetch-target
     - *run-check
 
+# Every folder in .claude/skills/ is a loadable skill: SKILL.md with a matching name, a description, no broken links (issue 12).
+skills-check:
+  stage: check
+  needs: []
+  variables:
+    CHECK: ci/skills-check.ts
+  script:
+    - *run-check
+
+# Every spec's prototype/index.html links Pixels' stylesheet, loads nothing else from the network,
+# is in Indonesian and has a state switcher (design §7, issue 14).
+prototype-check:
+  stage: check
+  needs: []
+  variables:
+    CHECK: ci/prototype-check.ts
+  script:
+    - *run-check
+
 # Catches two branches taking the same next spec number: once one merges, the other is blocked.
 spec-id-unique:
   stage: check
@@ -75,7 +94,7 @@ spec-id-unique:
 
 # Fails until every group the MR's changes require has approved (ADR 0001, ci/lib/approval-gate.ts).
 # GitLab doesn't start a pipeline on approval: after approving, retry this job (issue 10).
-# Needs GITLAB_API_TOKEN: a project access token with read_api, masked and protected (issue 01).
+# Needs GITLAB_API_TOKEN: a token with read_api, masked but not protected (issue 01).
 approval-gate:
   stage: check
   needs: []
@@ -88,7 +107,7 @@ approval-gate:
     - *run-check
 
 # Labels MRs that amend an approved spec and requires their Affected issues section (issue 08).
-# Needs GITLAB_WRITE_TOKEN: a project access token with the api scope, to set the label (issue 01).
+# Needs GITLAB_WRITE_TOKEN: a token with the api scope, to set the label (issue 01).
 amendment-check:
   stage: check
   needs: []

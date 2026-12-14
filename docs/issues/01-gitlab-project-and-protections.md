@@ -8,7 +8,7 @@ Create the kejar-lab project in `gitlab.com/idsdeveloper/kejar` and configure it
 
 ## Acceptance criteria
 
-- [ ] Project `idsdeveloper/kejar/kejar-lab` exists, private
+- [ ] Project `idsdeveloper/kejar/labs` exists, private
 - [ ] Product team and tech team members are **Maintainers**; anyone else is Developer or lower
 - [ ] `main` is protected: direct push not allowed for anyone; merge allowed for Maintainers
 - [ ] "Pipelines must succeed" is enabled for merge requests

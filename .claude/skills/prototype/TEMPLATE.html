@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototipe · Spec NNN · Judul spec</title>
+<!-- Pixels: the only thing a prototype loads from the network (design §7). -->
+<link rel="stylesheet" href="https://pixels.kejar.id/styles.css">
+<style>
+  /* ── Prototype controls: not part of the design being reviewed. Keep as is. ── */
+  .proto-bar {
+    position: sticky; top: 0; z-index: 100;
+    display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8) var(--space-12);
+    padding: var(--space-8) var(--space-16);
+    background: var(--status-warning-bg); color: var(--status-warning-text);
+    border-bottom: 2px dashed currentColor;
+    font-size: var(--text-caption-size); line-height: var(--text-caption-line);
+  }
+  .proto-bar strong { font-weight: var(--font-weight-medium); }
+  .proto-states { display: flex; flex-wrap: wrap; gap: var(--space-8); }
+  .proto-bar button {
+    font: inherit; color: inherit; cursor: pointer; min-height: 32px;
+    padding: 0 var(--space-12); border: 1px solid currentColor; border-radius: var(--radius-6); background: transparent;
+  }
+  .proto-bar button[aria-pressed="true"] { background: var(--status-warning-text); color: var(--status-warning-bg); }
+  .proto-bar button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .proto-theme { margin-left: auto; }
+  [data-state][hidden] { display: none !important; }
+
+  /* ── The screen being designed. Pixels classes (kp-…) and tokens (var(--…)) only. ── */
+  .screen { padding: var(--space-24) var(--space-16); max-width: 1200px; margin: 0 auto; }
+</style>
+</head>
+<body>
+
+<!--
+  State switcher contract (prototype-check, and the screenshots taken at approval, rely on it):
+  - one <button data-state="id"> per state inside [data-prototype-states], in story order;
+  - one <section data-state="id"> per state inside <main>, with the same ids;
+  - any element with data-go="id" switches to that state when clicked (to make flows clickable);
+  - the URL keeps the state: index.html#keadaan=id opens straight to it.
+-->
+<nav class="proto-bar" data-prototype-states aria-label="Keadaan prototipe">
+  <strong>Prototipe · Spec NNN</strong>
+  <div class="proto-states" role="group" aria-label="Pilih keadaan">
+    <button type="button" data-state="awal">Awal</button>
+    <button type="button" data-state="kosong">Kosong</button>
+  </div>
+  <button type="button" class="proto-theme" data-proto-theme aria-pressed="false">Tema gelap</button>
+</nav>
+
+<main class="screen">
+  <section data-state="awal" aria-label="Awal">
+    <!-- Build each state from Pixels markup: bun ci/pixels-demo.ts <item> -->
+  </section>
+  <section data-state="kosong" aria-label="Kosong" hidden>
+  </section>
+</main>
+
+<script>
+  // Prototype controls only. Keep the screen's own behaviour in data-go links where possible.
+  (function () {
+    const buttons = [...document.querySelectorAll("[data-prototype-states] [data-state]")];
+    const sections = [...document.querySelectorAll("main [data-state]")];
+    const ids = buttons.map((b) => b.dataset.state);
+
+    function show(id, push) {
+      if (!ids.includes(id)) id = ids[0];
+      sections.forEach((s) => (s.hidden = s.dataset.state !== id));
+      buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.state === id)));
+      if (push) history.replaceState(null, "", "#keadaan=" + id);
+    }
+
+    buttons.forEach((b) => b.addEventListener("click", () => show(b.dataset.state, true)));
+    document.addEventListener("click", (event) => {
+      const go = event.target.closest("[data-go]");
+      if (go) { event.preventDefault(); show(go.dataset.go, true); }
+    });
+    window.addEventListener("hashchange", () => show(new URLSearchParams(location.hash.slice(1)).get("keadaan")));
+    show(new URLSearchParams(location.hash.slice(1)).get("keadaan"));
+
+    const theme = document.querySelector("[data-proto-theme]");
+    theme.addEventListener("click", () => {
+      const dark = document.documentElement.dataset.theme !== "dark";
+      if (dark) document.documentElement.dataset.theme = "dark"; else delete document.documentElement.dataset.theme;
+      theme.setAttribute("aria-pressed", String(dark));
+    });
+  })();
+</script>
+</body>
+</html>
