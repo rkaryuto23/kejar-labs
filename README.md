@@ -50,6 +50,10 @@ These six fields are the only ones allowed. `in-development` is never written: i
 | `amendment-notify` | on `main` after an amendment MR merges: comments on each of its Affected issues, once |
 | `approval-gate` | MR pipelines only: the MR has approvals from every group its changes require (see below) |
 
+### On GitHub, for now
+
+Until the repo moves to GitLab, `.github/workflows/checks.yml` runs the same checks on every pull request ([issue 20](docs/issues/20-github-checks.md)). It is temporary: it runs the PR's own `ci/`, and `approval-gate` there only reports who would have to approve.
+
 ## Working on CI scripts
 
 Needs [Bun](https://bun.sh) 1.4+.

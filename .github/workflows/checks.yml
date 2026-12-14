@@ -1,0 +1,61 @@
+# Temporary: runs kejar-lab's checks on GitHub while the repo lives here (issue 20).
+# The real pipeline is .gitlab-ci.yml; delete this file when the repo moves to GitLab (#01).
+#
+# Differences from GitLab, on purpose:
+# - Checks run from the PR's own ci/, not main's: GitHub branch protection isn't set up to rely
+#   on these, so there is nothing for a PR to weaken yet.
+# - approval-gate only reports who would have to approve: GitHub approvals aren't read.
+
+name: checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # spec-id-unique, approval-gate and amendment-check compare with origin/main
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+
+      - name: Install
+        run: bun install --frozen-lockfile
+
+      - name: unit-tests (type check)
+        run: bun run typecheck
+
+      - name: unit-tests (bun test)
+        run: bun test
+
+      - name: frontmatter-check
+        run: bun ci/frontmatter-check.ts
+
+      - name: skills-check
+        run: bun ci/skills-check.ts
+
+      - name: prototype-check
+        run: bun ci/prototype-check.ts
+
+      - name: spec-id-unique
+        run: bun ci/spec-id-unique.ts
+
+      - name: amendment-check
+        run: bun ci/amendment-check.ts
+
+      - name: approval-gate (report only)
+        run: bun ci/approval-gate.ts
