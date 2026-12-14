@@ -19,6 +19,22 @@ Once per computer. You need [git](https://git-scm.com/downloads), [Claude Code](
 
 Writing a spec: talk the feature through with `/grill-with-docs`, then run `/to-spec`. Claude writes the file, checks it, and opens the MR for you.
 
+### Developers
+
+Keep kejar-lab next to your code repos (`../kejar-lab`), and start Claude Code in the code repo with kejar-lab added:
+
+```sh
+claude --add-dir ../kejar-lab            # plus --add-dir ../api etc. for cross-repo work
+```
+
+The kejar-lab skills (`/to-eng`, `/to-tickets`, …) load from the added folder. Its `CLAUDE.md` does **not** load by default, so turn that on once, in `~/.claude/settings.json`:
+
+```json
+{ "env": { "CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD": "1" } }
+```
+
+The kejar-lab skills read `CLAUDE.md` themselves anyway; the setting makes its rules apply to the rest of the session too.
+
 ## After approving an MR, re-run the approval check
 
 GitLab doesn't run the pipeline again when someone approves, so `approval-gate` stays red until it is re-run:

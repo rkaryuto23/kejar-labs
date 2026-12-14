@@ -23,5 +23,6 @@ Kejar's internal home for product specs. Product writes specs and prototypes her
 - `/grill-with-docs`: interview about a plan; writes `CONTEXT.md` terms and ADRs as they settle.
 - `/to-spec`: turn the conversation into `prd.md` (next number, `status: draft`) and open its MR.
 - `/prototype`: build the spec's Pixels HTML prototype with a state switcher.
+- `/to-eng NNN` (from a code repo, with kejar-lab added): write the spec's `eng.md` from the code.
 
-Later (design §8): `/to-eng`, `/to-tickets`, `/implement`, `/implement-spec`.
+Later (design §8): `/to-tickets`, `/implement`, `/implement-spec`.

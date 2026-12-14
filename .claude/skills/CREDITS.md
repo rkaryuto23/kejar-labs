@@ -9,6 +9,7 @@ These skills are adapted from Matt Pocock's skills, <https://github.com/mattpoco
 | `domain-modeling` | `engineering/domain-modeling` (+ `GLOSSARY-FORMAT.md`, `ADR-FORMAT.md`) | Glossary is `content/CONTEXT.md` with Indonesian terms and English glosses; ADRs are in `content/adr/`, carry a Status line, and are superseded instead of deleted |
 | `to-spec` | `engineering/to-spec` | Product half only (Problem, Solution, User Stories, Out of Scope) in Indonesian; implementation sections move to `/to-eng`; writes a file in kejar-lab and opens a GitLab MR instead of publishing to an issue tracker; takes the number from `ci/next-spec-id.ts` |
 | `prototype` | `engineering/prototype` (+ `UI.md`) | One design with a state switcher instead of competing variants; not throwaway (it is the approved record); a standalone Kejar Pixels page in the spec folder instead of a route in the app; keeps upstream's "put it inside a realistic page" advice |
+| `to-eng` | `engineering/to-spec` | The implementation half only (Implementation Decisions, Testing Decisions, plus an API contract for cross-repo specs), in `eng.md`, from a code-repo session; refuses draft specs; reads kejar-lab's `CLAUDE.md` itself |
 
 ```
 MIT License
