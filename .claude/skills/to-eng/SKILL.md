@@ -24,7 +24,7 @@ Run `bun KL/ci/spec-info.ts NNN KL`. It prints the spec's folder, status, repos 
 
 ## 3. Read the spec and the code
 
-1. Read `prd.md`, the prototype (`prototype/index.html`: each `<section data-state>` is a screen the stories need), `KL/content/CONTEXT.md` and the ADRs in `KL/content/adr/` that touch this area.
+1. Read `prd.md`, the prototype (`prototype/index.html`, read as `KL/.claude/skills/prototype/READING.md` says: each `<section data-state>` is a screen the stories need), `KL/content/CONTEXT.md` and the ADRs in `KL/content/adr/` that touch this area.
 2. Explore every repo in the spec's `repos`. The current folder is one of them; the others must be added to the session. If one is missing, ask the developer to run `/add-dir ../<repo>` (or restart with `--add-dir`), rather than guessing how it works.
 3. Use glossary terms everywhere, in Indonesian, even in English sentences (**Siswa**, not "student"). Respect the ADRs; if the design needs to break one, say so: that is a new ADR (call the Skill tool with "domain-modeling"), not a quiet exception.
 

@@ -24,7 +24,7 @@ Import into the kejar-lab GitLab project once issue 01 is done, in numeric order
 
 Labels to create in GitLab: `phase::1`, `afk`, `hitl`.
 
-Out of Phase 1: prototype screenshots (Phase 4), skills (Phase 2), the site (Phase 4).
+Out of Phase 1: skills (Phase 2), the site (Phase 4). Prototype screenshots were dropped (ADR 0002).
 
 ## Phase 2: skills
 
@@ -39,3 +39,13 @@ Source: design §8 and §12. Labels to create in GitLab: `phase::2`. Built on Gi
 | [16](16-to-tickets.md) | `/to-tickets`: slices as GitLab issues | AFK | 12 (01 for the proof) |
 | [17](17-implement.md) | `/implement`, `/implement-spec` and `tdd` | AFK | 16 |
 | [18](18-phase-2-sign-off.md) | Phase 2 sign-off: a product person runs the skills unaided | HITL | 13, 14, 01 |
+
+## After Phase 2
+
+Changes to the design that came up after Phase 2 was built.
+
+| # | Title | Type | Blocked by |
+|---|---|---|---|
+| [19](19-approved-prototype-is-its-html.md) | The approved prototype is its HTML: drop screenshots, check class names | AFK | 14 |
+| [20](20-github-checks.md) | Temporary: run the checks on GitHub | AFK | — |
+| [21](21-doctor.md) | `bun run doctor`: check a computer's setup | AFK | — |

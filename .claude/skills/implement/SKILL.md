@@ -23,7 +23,7 @@ kejar-lab is the folder three levels above this skill's own folder (`<kejar-lab>
 
 ## 3. Read what the ticket points to
 
-The ticket's description (`description`), its `prd.md` and `eng.md` in `KL/<spec.folder>/`, the prototype's states (`prototype/index.html`) if `spec.hasPrototype`, `KL/content/CONTEXT.md`, and the ADRs in `KL/content/adr/` that touch this area. For a cross-repo ticket, this repo's part is its child task's text; the other repos' tasks are someone else's MR. Follow `eng.md`'s API contract exactly; if it is wrong or missing something, stop: a contract change is an `eng.md` change in kejar-lab, not a quiet fix here.
+The ticket's description (`description`), its `prd.md` and `eng.md` in `KL/<spec.folder>/`, the prototype (`prototype/index.html`) if `spec.hasPrototype`, read as `KL/.claude/skills/prototype/READING.md` says (its HTML is the approved UI: same states, same copy, same Pixels components), `KL/content/CONTEXT.md`, and the ADRs in `KL/content/adr/` that touch this area. For a cross-repo ticket, this repo's part is its child task's text; the other repos' tasks are someone else's MR. Follow `eng.md`'s API contract exactly; if it is wrong or missing something, stop: a contract change is an `eng.md` change in kejar-lab, not a quiet fix here.
 
 ## 4. Build it
 

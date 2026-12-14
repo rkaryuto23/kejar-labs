@@ -2,7 +2,8 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { checkPrototype } from "./prototype";
+import { cssClasses, demoClasses } from "./pixels-classes";
+import { checkPrototype, unknownClasses } from "./prototype";
 import { runPrototypeCheck } from "./read-prototypes";
 
 const TEMPLATE = readFileSync(join(import.meta.dir, "../../.claude/skills/prototype/TEMPLATE.html"), "utf8");
@@ -92,10 +93,11 @@ describe("runPrototypeCheck on a folder", () => {
     write("content/specs/001-a/prd.md", "x");
     write("content/specs/002-b/prototype/index.html", TEMPLATE);
     write("content/specs/003-c/prototype/index.html", page({ lang: "" }));
-    write("content/specs/004-d/prototype/approved/state-a.png", "png");
+    write("content/specs/004-d/prototype/notes.txt", "notes");
 
     expect(await runPrototypeCheck(root)).toEqual({
       checked: 2,
+      warnings: [],
       reports: [
         { file: "content/specs/003-c/prototype/index.html", problems: ['<html> must have lang="id": prototype copy is Indonesian.'] },
         {
@@ -104,5 +106,98 @@ describe("runPrototypeCheck on a folder", () => {
         },
       ],
     });
+  });
+});
+
+describe("class names (issue 19)", () => {
+  const PIXELS = `/* .kp-commented { } */
+.kp-button, .kp-button--primary:hover { padding: .5rem; background: url("a.b.png"); }
+@media (min-width: 40rem) { .kp-card > .kp-card__title { margin: 0.25em; } }
+:is(.text-body, .text-h1) { content: ".kp-in-a-string"; }`;
+
+  test("the stylesheet's selectors give the class names; comments, numbers, strings and urls don't", () => {
+    expect([...cssClasses(PIXELS)].sort()).toEqual(["kp-button", "kp-button--primary", "kp-card", "kp-card__title", "text-body", "text-h1"]);
+  });
+
+  test("Pixels' demo markup counts too: some documented classes have no rule of their own", () => {
+    const site = `<template id="page-table-demo"><table class="kp-table"><tr data-nothing><td class="kp-table-nothing">Belum ada</td></tr></table></template>
+<div class="docs-only"></div>`;
+    expect([...demoClasses(site)].sort()).toEqual(["kp-table", "kp-table-nothing"]);
+  });
+
+  test("classes the page neither gets from Pixels nor styles itself are unknown", async () => {
+    const html = page({
+      head: "<style>.screen { padding: 1rem }</style>",
+      body: '<div class="screen"><button class="kp-button kp-buton-primary label-md">Simpan</button></div>',
+    });
+    expect(await unknownClasses(html, cssClasses(PIXELS))).toEqual(["kp-buton-primary", "label-md"]);
+  });
+
+  test("the skill's template only uses classes it styles itself", async () => {
+    expect(await unknownClasses(TEMPLATE, new Set())).toEqual([]);
+  });
+
+  let root = "";
+  afterEach(() => root && rmSync(root, { recursive: true, force: true }));
+  const write = (path: string, text: string) => {
+    mkdirSync(dirname(join(root, path)), { recursive: true });
+    writeFileSync(join(root, path), text);
+  };
+  const prd = (n: string, status: string) =>
+    `---\nid: ${n}\ntitle: T\ninitiative: i\nstatus: ${status}\nowner: o\nrepos: [api]\n---\n`;
+  const bad = page({ body: '<p class="kp-gone">x</p>' });
+
+  test("an unknown class fails a prototype in progress but only warns once approved", async () => {
+    root = mkdtempSync(join(tmpdir(), "proto-"));
+    write("content/specs/001-a/prd.md", prd("001", "in-review"));
+    write("content/specs/001-a/prototype/index.html", bad);
+    write("content/specs/002-b/prd.md", prd("002", "approved"));
+    write("content/specs/002-b/prototype/index.html", bad);
+    const result = await runPrototypeCheck(root, { ok: true, classes: cssClasses(PIXELS) });
+    expect(result.reports).toEqual([
+      {
+        file: "content/specs/001-a/prototype/index.html",
+        problems: [`uses "kp-gone", which neither Pixels' stylesheet nor the page's own <style> defines. Copy the markup from Pixels (bun ci/pixels-demo.ts <item>) rather than guessing class names.`],
+      },
+    ]);
+    expect(result.warnings).toEqual([
+      {
+        file: "content/specs/002-b/prototype/index.html",
+        problems: [`uses "kp-gone", which Pixels no longer defines. Pixels changed after approval: amend the prototype (product lead) so it names real classes again.`],
+      },
+    ]);
+  });
+
+  test("when Pixels can't be read, class names aren't checked", async () => {
+    root = mkdtempSync(join(tmpdir(), "proto-"));
+    write("content/specs/001-a/prd.md", prd("001", "draft"));
+    write("content/specs/001-a/prototype/index.html", bad);
+    expect(await runPrototypeCheck(root, { ok: false, message: "down" })).toEqual({ reports: [], warnings: [], checked: 1 });
+  });
+
+  test("the CLI fails on in-progress prototypes, passes with a warning on approved ones", async () => {
+    root = mkdtempSync(join(tmpdir(), "proto-"));
+    write("pixels.css", PIXELS);
+    write("pixels.html", '<template id="page-button-demo"><button class="kp-button">A</button></template>');
+    write("content/specs/002-b/prd.md", prd("002", "approved"));
+    write("content/specs/002-b/prototype/index.html", bad);
+    const run = async () => {
+      const child = Bun.spawn(["bun", join(import.meta.dir, "../prototype-check.ts"), root], {
+        env: { ...process.env, PIXELS_CSS: join(root, "pixels.css"), PIXELS_HTML: join(root, "pixels.html") },
+        stdout: "pipe",
+        stderr: "pipe",
+      });
+      const [out, err, code] = await Promise.all([new Response(child.stdout).text(), new Response(child.stderr).text(), child.exited]);
+      return { out, err, code };
+    };
+    const approved = await run();
+    expect(approved.code).toBe(0);
+    expect(approved.out).toContain("1 approved prototype(s) name classes Pixels no longer defines (warning only)");
+    expect(approved.out).toContain("prototype-check: 1 prototype(s) are valid.");
+
+    write("content/specs/002-b/prd.md", prd("002", "in-review"));
+    const inReview = await run();
+    expect(inReview.code).toBe(1);
+    expect(inReview.err).toContain('uses "kp-gone"');
   });
 });
