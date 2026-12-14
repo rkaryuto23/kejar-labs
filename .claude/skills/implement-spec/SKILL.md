@@ -21,7 +21,7 @@ It prints each ticket with its `state` (`closed`, `ready`, `waiting` on `waiting
 - `problems` isn't empty, the spec isn't `approved` or later, or it has no `eng.md`;
 - a repo in `spec.repos` isn't in this session (ask them to `/add-dir ../<repo>`).
 
-List the hitl tickets and agree with the developer how each one's human step will happen. Read `prd.md`, `eng.md`, `KL/content/CONTEXT.md` and the ADRs in the area yourself, once, so you can brief.
+List the hitl tickets and agree with the developer how each one's human step will happen. Read `prd.md`, `eng.md`, the prototype (as `KL/.claude/skills/prototype/READING.md` says), `KL/content/CONTEXT.md` and the ADRs in the area yourself, once, so you can brief.
 
 ## 3. (Optional) Explore
 

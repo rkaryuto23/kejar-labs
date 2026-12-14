@@ -26,7 +26,7 @@ Git is the only store. The website is a read layer over `content/` plus the GitL
 | 1. Agree on behavior | Product | `/grill-with-docs` | Decisions and new `CONTEXT.md` terms |
 | 2. Write the spec | Product | `/to-spec` | `specs/NNN-slug/prd.md`, `status: draft` |
 | 3. Prototype + user review | Product | `/prototype` | `specs/NNN-slug/prototype/index.html`, shown to users live from the internal site |
-| 4. Approve | Product lead | GitLab MR | Merged MR sets `status: approved`; CI captures prototype screenshots |
+| 4. Approve | Product lead | GitLab MR | Merged MR sets `status: approved`; the prototype's HTML at that commit is the approved UI |
 | 5. Engineering decisions | Dev (in code repo, `--add-dir ../kejar-lab`) | `/grill-with-docs`, `/to-eng` | `eng.md` via MR, tech-approved |
 | 6. Split into slices | Dev | `/to-tickets` | GitLab issues in kejar-lab |
 | 7. Build | Dev | `/implement`, `/implement-spec` | Code MRs in the code repos, closing kejar-lab issues |
@@ -56,8 +56,7 @@ content/
 │       ├── prd.md             ← product (Indonesian): Problem · Solution · User Stories · Out of Scope
 │       ├── eng.md             ← dev (English): Implementation Decisions · Testing Decisions · API contract
 │       └── prototype/
-│           ├── index.html     ← standalone HTML with a state switcher
-│           └── approved/      ← CI screenshots captured at approval
+│           └── index.html     ← standalone HTML with a state switcher; at approval, the record of the UI
 ├── product/                   ← reserved (existing product), later
 ├── roadmap.md                 ← reserved, later
 └── releases/                  ← reserved, later
@@ -142,7 +141,7 @@ Issues live in the **kejar-lab** GitLab project, not in code repos.
 | `CONTEXT.md`, `adr/`, `.claude/skills/`, `CLAUDE.md`, `.gitlab/` | One product + one tech |
 
 - The MR author's own approval does not count.
-- Other CI jobs: `frontmatter-check` (schema + allowed status transitions), `spec-id-unique`, `amendment-check` (label + affected-issues list), `prototype-screenshots` (on approval).
+- Other CI jobs: `frontmatter-check` (schema + allowed status transitions), `spec-id-unique`, `amendment-check` (label + affected-issues list), `prototype-check` (self-contained, Indonesian, state switcher, real Pixels class names).
 
 See [ADR 0001](adr/0001-path-based-approval-on-gitlab-free.md).
 
@@ -150,7 +149,7 @@ See [ADR 0001](adr/0001-path-based-approval-on-gitlab-free.md).
 
 - Standalone HTML in `prototype/`, one page with a **state switcher** (idle, some, all, empty, disabled, …).
 - Styled by linking `https://pixels.kejar.id/styles.css` (public, `Access-Control-Allow-Origin: *`, latest version only).
-- Because Pixels has no versioned paths, approved prototypes follow Pixels changes. The record of what was approved is the **screenshot set** CI commits to `prototype/approved/` at approval.
+- Because Pixels has no versioned paths, approved prototypes follow Pixels changes. The record of what was approved is the **prototype's HTML** at approval, read as markup by people and the AI skills; `prototype-check` keeps its class names real ([ADR 0002](adr/0002-approved-prototype-is-its-html.md)).
 - Later: ask the Pixels team to publish `/v{N}/` paths so prototypes can pin a version.
 
 ## 8. Skills
@@ -173,7 +172,7 @@ Repo-local in `.claude/skills/`, named as in the deck. Loaded automatically in k
 - **Data:** `content/` files at build time + GitLab API (issues, tasks, MRs) with a read-only token.
 - **Pages (v1):**
   1. **Spec list:** table and stage board; filters by stage, initiative, owner, repo; issue counts; "changed after approval" flag.
-  2. **Spec page:** tabs PRD · Prototype (iframe + approval screenshots) · Eng · Tickets (slices, tasks, assignees, MRs) · History (approval, amendments, promotions).
+  2. **Spec page:** tabs PRD · Prototype (iframe) · Eng · Tickets (slices, tasks, assignees, MRs) · History (approval, amendments, promotions).
   3. **Glossary:** `CONTEXT.md`, searchable, with term → spec links.
   4. **Decisions:** `adr/`.
   - Global search (Ctrl+K).
@@ -198,7 +197,7 @@ Repo-local in `.claude/skills/`, named as in the deck. Loaded automatically in k
 | 1. Repo skeleton + gates | Tech | Layout, `CONTEXT.md`, ADR 0001, approvers config, CI gates, protected branch, roles | A test spec MR is correctly blocked, then allowed |
 | 2. Skills | Tech | The six skills | A product person runs `/to-spec` → `/prototype` unaided |
 | 3. Pilot | Product lead | Spec 001 *Pemilihan siswa untuk jadwal* end-to-end | One cross-repo slice merged and verified; every gate fired for real |
-| 4. Site | Tech | `app/`, Pages, screenshots, schedule | Product lead tracks spec 001 on the site |
+| 4. Site | Tech | `app/`, Pages, schedule | Product lead tracks spec 001 on the site |
 | 5. Retro | Both | Revise rules that contradict real practice | Spec 002 starts |
 
 ## 13. Follow-ups

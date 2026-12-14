@@ -44,7 +44,7 @@ These six fields are the only ones allowed. `in-development` is never written: i
 | `unit-tests` | type-check and `bun test` over `ci/` |
 | `frontmatter-check` | every spec's `prd.md` follows the contract above, and each `status` change is a legal move compared with `main` (see below) |
 | `skills-check` | every folder in `.claude/skills/` is a loadable skill: `SKILL.md` with a matching name and a description, and no broken links |
-| `prototype-check` | each spec's `prototype/index.html` links Pixels' stylesheet, loads nothing else from the network, has `lang="id"` and a state switcher |
+| `prototype-check` | each spec's `prototype/index.html` links Pixels' stylesheet, loads nothing else from the network, has `lang="id"` and a state switcher, and uses only class names Pixels (or the page's own `<style>`) defines. An unknown class fails a prototype in progress and only warns once the spec is approved ([ADR 0002](docs/adr/0002-approved-prototype-is-its-html.md)) |
 | `spec-id-unique` | no two spec folders share a number, and a branch can't take a number that `main` gave to another spec after the branch started (see below) |
 | `amendment-check` | MR pipelines only: an MR that amends an approved spec gets the `amendment` label and must list its Affected issues (see below) |
 | `amendment-notify` | on `main` after an amendment MR merges: comments on each of its Affected issues, once |

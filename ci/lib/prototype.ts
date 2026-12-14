@@ -1,9 +1,10 @@
 // Rules for content/specs/NNN-slug/prototype/index.html (design §7, issue 14).
 // A prototype is opened straight from the file or the internal site, shown to users, and
-// later screenshotted by CI, so it must be self-contained: Pixels' stylesheet, its own inline
+// read as the approved record of the UI (issue 19), so it must be self-contained: Pixels' stylesheet, its own inline
 // script, and nothing else from the network.
 
 import { PIXELS_ORIGIN, PIXELS_STYLESHEET } from "./pixels-demo";
+import { cssClasses } from "./pixels-classes";
 
 const PIXELS_HOST = new URL(PIXELS_ORIGIN).host;
 
@@ -117,4 +118,21 @@ export async function checkPrototype(html: string): Promise<string[]> {
     );
   }
   return problems;
+}
+
+/**
+ * Class names the page uses that neither Pixels nor the page's own <style> defines (issue 19).
+ * The approved prototype is read as HTML by people and by the AI skills, so a misspelt or
+ * retired Pixels class is a wrong instruction, not just a styling slip.
+ */
+export async function unknownClasses(html: string, pixels: Set<string>): Promise<string[]> {
+  const used = new Set<string>();
+  let styleText = "";
+  await new HTMLRewriter()
+    .on("[class]", { element: (el) => (el.getAttribute("class") ?? "").split(/\s+/).filter(Boolean).forEach((c) => used.add(c)) })
+    .on("style", { text: (chunk) => void (styleText += chunk.text) })
+    .transform(new Response(html))
+    .text();
+  const own = cssClasses(styleText);
+  return [...used].filter((c) => !pixels.has(c) && !own.has(c)).sort();
 }

@@ -21,7 +21,7 @@ Run `bun KL/ci/spec-info.ts NNN KL`.
 
 ## 3. Gather context
 
-Read `prd.md` (the numbered user stories), `eng.md` (decisions, test seams, API contract), the prototype's states (`<section data-state>` in `prototype/index.html`), `KL/content/CONTEXT.md` and the ADRs in the area. Explore the code repos in the spec's `repos` (ask the developer to `/add-dir` any that are missing).
+Read `prd.md` (the numbered user stories), `eng.md` (decisions, test seams, API contract), the prototype's states (`<section data-state>` in `prototype/index.html`, read as `KL/.claude/skills/prototype/READING.md` says), `KL/content/CONTEXT.md` and the ADRs in the area. Explore the code repos in the spec's `repos` (ask the developer to `/add-dir` any that are missing).
 
 Look for opportunities to prefactor: "make the change easy, then make the easy change". A prefactor is its own first ticket.
 

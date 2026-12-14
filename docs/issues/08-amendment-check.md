@@ -35,7 +35,7 @@ How it decides:
 
 Needs a second token, `GITLAB_WRITE_TOKEN` (api scope), to set the label; #01 now asks for it. #01 also now says the tokens must be **masked but not protected**: GitLab hides protected variables from MR pipelines on unprotected branches, so the original instruction would have broken `approval-gate` too.
 
-Not yet handled: CI-captured approval screenshots in `prototype/approved/` (Phase 4) would count as an amendment if committed through an MR. Decide when building that job.
+Approval screenshots were dropped ([ADR 0002](../adr/0002-approved-prototype-is-its-html.md)), so there is nothing CI commits into `prototype/` to handle.
 
 GitLab proof waits on #01.
 

@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Prototype
 
-A kejar-lab prototype is the **reviewed and approved record of the UI** for a spec: one HTML page that a reviewer opens by double-clicking, and that the team shows to Guru, Siswa and Wali live from the internal site. It is not throwaway: it stays in the spec folder, and at approval CI screenshots every state as the record of what was approved (design §7).
+A kejar-lab prototype is the **reviewed and approved record of the UI** for a spec: one HTML page that a reviewer opens by double-clicking, and that the team shows to Guru, Siswa and Wali live from the internal site. It is not throwaway: it stays in the spec folder, and its HTML at approval is the record of what was approved, which developers and the AI skills build from ([READING.md](./READING.md), ADR 0002). So the markup must say exactly what to build: real Pixels classes, the final Indonesian copy, every state.
 
 The user is usually on the product team. Talk to them in their language (usually Indonesian), in plain words, and run every command yourself.
 
@@ -41,7 +41,7 @@ Put the screen **inside a realistic Kejar page**: navigation, page header and re
 ### 4. Build it
 
 1. Copy [TEMPLATE.html](./TEMPLATE.html) to `content/specs/NNN-slug/prototype/index.html`. Set the `<title>` and the spec number in the bar.
-2. One `<button data-state>` in the bar and one `<section data-state>` in `<main>` per state, in the order of step 2. Keep the bar and its script as they are: CI's screenshots rely on them.
+2. One `<button data-state>` in the bar and one `<section data-state>` in `<main>` per state, in the order of step 2. Keep the bar and its script as they are: prototype-check and the skills that read the prototype rely on them.
 3. Build each state from the Pixels markup you copied. Style only with Pixels classes (`kp-…`) and tokens (`var(--…)`); put any layout CSS in the template's screen section. Don't use the Pixels docs site's own classes (`demo-stage`, `page-head`, `pb-…` and similar): they're for its website, not for products.
 4. Make the main flow clickable: a button that saves can carry `data-go="tersimpan"` to jump to that state.
 5. Copy is Indonesian, with `CONTEXT.md` terms exactly. Use realistic, made-up data: plausible Indonesian names, classes like "X RPL 1", real-looking counts. Never real people's data.
