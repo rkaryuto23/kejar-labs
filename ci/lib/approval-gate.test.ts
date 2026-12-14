@@ -200,6 +200,7 @@ describe("requiredApprovals for shared files", () => {
     "content/CONTEXT.md",
     "content/adr/0001-keputusan.md",
     ".claude/skills/to-spec/SKILL.md",
+    "CLAUDE.md",
     ".gitlab/approvers.yml",
     ".gitlab/merge_request_templates/Default.md",
     ".gitlab-ci.yml",
@@ -210,7 +211,7 @@ describe("requiredApprovals for shared files", () => {
   });
 
   test("look-alike paths don't count", () => {
-    expect(groupsFor("content/CONTEXT.md.bak", "content/adrs/x.md", "docs/adr/0001.md", ".claude/settings.json", "x/.gitlab/y", ".gitlab-ci.yml.orig", "circle/x")).toEqual(
+    expect(groupsFor("content/CONTEXT.md.bak", "content/adrs/x.md", "docs/adr/0001.md", ".claude/settings.json", "x/.gitlab/y", ".gitlab-ci.yml.orig", "circle/x", "docs/CLAUDE.md")).toEqual(
       [],
     );
   });

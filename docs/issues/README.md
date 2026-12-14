@@ -1,4 +1,6 @@
-# Phase 1 issues — kejar-lab repo skeleton + CI gates
+# kejar-lab build issues
+
+## Phase 1: repo skeleton + CI gates
 
 Source: [`../design.md`](../design.md) §6 and §12, [`../adr/0001-path-based-approval-on-gitlab-free.md`](../adr/0001-path-based-approval-on-gitlab-free.md).
 
@@ -23,3 +25,17 @@ Import into the kejar-lab GitLab project once issue 01 is done, in numeric order
 Labels to create in GitLab: `phase::1`, `afk`, `hitl`.
 
 Out of Phase 1: prototype screenshots (Phase 4), skills (Phase 2), the site (Phase 4).
+
+## Phase 2: skills
+
+Source: design §8 and §12. Labels to create in GitLab: `phase::2`. Built on GitHub while the GitLab project is being set up; only #16's GitLab proof needs it.
+
+| # | Title | Type | Blocked by |
+|---|---|---|---|
+| [12](12-skills-foundation-grill-with-docs.md) | Skills foundation + `/grill-with-docs` | AFK | — |
+| [13](13-to-spec.md) | `/to-spec`: write `prd.md` | AFK | 12 |
+| [14](14-prototype.md) | `/prototype`: Pixels HTML prototype with a state switcher | AFK | 12 |
+| [15](15-to-eng.md) | `/to-eng`: write `eng.md` from the code | AFK | 12 |
+| [16](16-to-tickets.md) | `/to-tickets`: slices as GitLab issues | AFK | 12 (01 for the proof) |
+| [17](17-implement.md) | `/implement`, `/implement-spec` and `tdd` | AFK | 16 |
+| [18](18-phase-2-sign-off.md) | Phase 2 sign-off: a product person runs the skills unaided | HITL | 13, 14 |

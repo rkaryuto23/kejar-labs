@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "test": "bun test",
-    "check": "bun ci/frontmatter-check.ts && bun ci/spec-id-unique.ts && bun ci/approval-gate.ts && bun ci/amendment-check.ts",
+    "check": "bun ci/frontmatter-check.ts && bun ci/skills-check.ts && bun ci/spec-id-unique.ts && bun ci/approval-gate.ts && bun ci/amendment-check.ts",
     "typecheck": "tsc --noEmit -p ."
   },
   "devDependencies": {

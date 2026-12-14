@@ -139,7 +139,7 @@ Issues live in the **kejar-lab** GitLab project, not in code repos.
 | `prd.md` / `prototype/` of an approved-or-later spec (amendment) | Product lead + affected issues listed |
 | `eng.md` | Tech team member |
 | Release stage change | Tech & product manager |
-| `CONTEXT.md`, `adr/`, `.claude/skills/`, `.gitlab/` | One product + one tech |
+| `CONTEXT.md`, `adr/`, `.claude/skills/`, `CLAUDE.md`, `.gitlab/` | One product + one tech |
 
 - The MR author's own approval does not count.
 - Other CI jobs: `frontmatter-check` (schema + allowed status transitions), `spec-id-unique`, `amendment-check` (label + affected-issues list), `prototype-screenshots` (on approval).

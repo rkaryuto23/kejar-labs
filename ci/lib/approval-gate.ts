@@ -29,6 +29,8 @@ export const SHARED_PATHS = [
   "content/CONTEXT.md",
   "content/adr/",
   ".claude/skills/",
+  // Instructions every Claude session in this repo follows.
+  "CLAUDE.md",
   ".gitlab/",
   // The checks themselves: CI runs main's copy in MR pipelines, so changing them is a governance change.
   ".gitlab-ci.yml",
