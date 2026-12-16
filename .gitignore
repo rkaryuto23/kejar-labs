@@ -4,3 +4,11 @@ Spec-driven development with AI _ Kejar.pdf
 
 # Ticket drafts from /to-tickets (published to GitLab, not kept in git)
 .tickets/
+
+# The site (app/): Pixels tarballs from `bun run pixels`, and Next.js output
+app/vendor/
+app/.next/
+app/out/
+app/next-env.d.ts
+app/generated/
+app/tsconfig.tsbuildinfo

@@ -1,0 +1,55 @@
+/* Page frame from Pixels' layout tokens (site/kit/references/layout.css). Everything else is Pixels. */
+
+body {
+  margin: 0;
+  background: var(--surface-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-feature-settings: var(--font-features);
+}
+
+.site-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-16);
+  min-block-size: var(--layout-topbar-height);
+  padding-inline: var(--layout-margin-x);
+  border-block-end: 1px solid var(--border-subtle);
+  background: var(--surface-default);
+}
+
+.site-name {
+  font-size: var(--text-label-size);
+  line-height: var(--text-label-line);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.page {
+  padding: var(--layout-margin-top) var(--layout-margin-x) var(--layout-margin-bottom);
+}
+
+.page[data-width="wide"] > .page-body {
+  max-inline-size: var(--content-width-wide);
+  margin-inline: auto;
+}
+
+.page-section {
+  margin-block-start: var(--space-40);
+}
+
+.cell-detail {
+  display: block;
+  font-size: var(--text-caption-size);
+  line-height: var(--text-caption-line);
+  color: var(--text-secondary);
+}
+
+.site-foot {
+  margin-block-start: var(--space-48);
+  font-size: var(--text-caption-size);
+  line-height: var(--text-caption-line);
+  color: var(--text-secondary);
+}

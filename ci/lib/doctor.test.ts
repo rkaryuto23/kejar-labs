@@ -31,8 +31,8 @@ function probe(over: { answers?: Answers; files?: string[]; env?: Record<string,
       const answer = answers[key] ?? { ok: false, stderr: "not found" };
       return { ok: answer.ok, stdout: answer.stdout ?? "", stderr: answer.stderr ?? "" };
     },
-    exists: (path) => files.has(path),
-    read: (path) => (path === "/home/rani/.claude/settings.json" ? (over.settings ?? null) : null),
+    exists: (path) => files.has(path.replaceAll("\\", "/")), // doctor joins paths with \ on Windows
+    read: (path) => (path.replaceAll("\\", "/") === "/home/rani/.claude/settings.json" ? (over.settings ?? null) : null),
   };
 }
 const levels = async (p: Probe, options = {}) => (await runDoctor(p, options)).map((f) => `${f.level} ${f.what}`);
