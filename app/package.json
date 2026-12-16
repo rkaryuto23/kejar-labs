@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "bun scripts/build-data.ts --fixtures && bun --bun next dev",
+    "dev": "bun scripts/build-data.ts --fixtures && NODE_ENV=development bun --bun next dev",
     "build": "bun scripts/build-data.ts && bun --bun next build",
     "typecheck": "bun scripts/build-data.ts --fixtures && bun --bun next typegen && tsc --noEmit -p ."
   },
