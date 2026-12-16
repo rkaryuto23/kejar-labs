@@ -5,6 +5,7 @@
 # - Checks run from the PR's own ci/, not main's: GitHub branch protection isn't set up to rely
 #   on these, so there is nothing for a PR to weaken yet.
 # - approval-gate only reports who would have to approve: GitHub approvals aren't read.
+# - No site-build: the site needs the private Pixels repo (ADR 0003), and no token is set up here.
 
 name: checks
 
@@ -33,9 +34,6 @@ jobs:
         with:
           bun-version: 1.4.4
 
-      - name: Pixels tarballs for the site (ADR 0003)
-        run: bun run pixels
-
       - name: Install
         run: bun install --frozen-lockfile
 
@@ -44,12 +42,6 @@ jobs:
 
       - name: unit-tests (bun test)
         run: bun test
-
-      - name: site-build (type check)
-        run: bun run site:typecheck
-
-      - name: site-build (static export)
-        run: bun run site:build
 
       - name: frontmatter-check
         run: bun ci/frontmatter-check.ts

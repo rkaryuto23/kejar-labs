@@ -2,9 +2,6 @@
   "name": "kejar-lab",
   "private": true,
   "type": "module",
-  "workspaces": [
-    "app"
-  ],
   "scripts": {
     "test": "bun test",
     "check": "bun ci/frontmatter-check.ts && bun ci/skills-check.ts && bun ci/prototype-check.ts && bun ci/spec-id-unique.ts && bun ci/approval-gate.ts && bun ci/amendment-check.ts",
@@ -13,13 +10,11 @@
     "pixels": "bun app/scripts/pixels.ts",
     "site": "bun run --cwd app dev",
     "site:build": "bun run --cwd app build",
-    "site:typecheck": "bun run --cwd app typecheck"
+    "site:typecheck": "bun run --cwd app typecheck",
+    "site:install": "bun run pixels && bun install --cwd app"
   },
   "devDependencies": {
     "@types/bun": "1.4.5",
     "typescript": "5.9.3"
-  },
-  "overrides": {
-    "@kejar-pixels/tokens": "file:./app/vendor/kejar-pixels-tokens-0.1.0.tgz"
   }
 }

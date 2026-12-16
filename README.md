@@ -43,7 +43,7 @@ These six fields are the only ones allowed. `in-development` is never written: i
 | Job | Checks |
 |---|---|
 | `unit-tests` | type-check and `bun test` over `ci/` and the site's data layer |
-| `site-build` | the site (`app/`) type-checks and builds; on MRs that touch `app/`, `content/`, `ci/lib/` or the package files, and on `main` |
+| `site-build` | the site (`app/`) type-checks and builds, on MRs that touch `app/`, `content/` or `ci/lib/`, and on `main`. Skipped until the project has a Pixels deploy token (`PIXELS_GIT_USER`, `PIXELS_GIT_TOKEN`), since Pixels is private |
 | `frontmatter-check` | every spec's `prd.md` follows the contract above, and each `status` change is a legal move compared with `main` (see below) |
 | `skills-check` | every folder in `.claude/skills/` is a loadable skill: `SKILL.md` with a matching name and a description, and no broken links |
 | `prototype-check` | each spec's `prototype/index.html` links Pixels' stylesheet, loads nothing else from the network, has `lang="id"` and a state switcher, and uses only class names Pixels (or the page's own `<style>`) defines. An unknown class fails a prototype in progress and only warns once the spec is approved ([ADR 0002](docs/adr/0002-approved-prototype-is-its-html.md)) |
@@ -61,7 +61,6 @@ Until the repo moves to GitLab, `.github/workflows/checks.yml` runs the same che
 Needs [Bun](https://bun.sh) 1.4+.
 
 ```sh
-bun run pixels           # packs Pixels for the site; bun install needs it (ADR 0003)
 bun install
 bun test                 # unit tests
 bun run typecheck
@@ -70,7 +69,7 @@ bun run check            # run the checks against this repo (approval-gate only 
 
 ## The site
 
-`app/` is the read-only website over `content/` (design §9), a Bun workspace that reads specs through `ci/lib`. `bun run site` runs it with made-up specs from `app/fixtures/`; `bun run site:build` exports the real `content/` to `app/out/`. Setup and layout: [`app/README.md`](app/README.md).
+`app/` is the read-only website over `content/` (design §9), its own package whose data step reads specs through `ci/lib`. It needs read access to the private Pixels repo; nothing else in kejar-lab does. `bun run site:install` once, then `bun run site` runs it with made-up specs from `app/fixtures/`; `bun run site:build` exports the real `content/` to `app/out/`. Setup and layout: [`app/README.md`](app/README.md).
 
 ## Status changes
 

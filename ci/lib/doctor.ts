@@ -86,12 +86,9 @@ export async function runDoctor(probe: Probe, options: { dev?: boolean; offline?
     } else add("warn", "couldn't check push access", out.trim().split("\n").slice(-1)[0] || undefined);
   }
 
-  // Dependencies. The site (app/) is a workspace, so `bun install` needs the Pixels tarballs first (ADR 0003).
-  if (probe.exists(join(root, "app", "pixels.version")) && !probe.exists(join(root, "app", "vendor", "pixels.commit"))) {
-    add("fail", "the site's Pixels packages aren't packed yet", "run `bun run pixels` (the first run downloads Pixels from gitlab.com), then `bun install`");
-  }
+  // Dependencies
   if (probe.exists(join(root, "node_modules", "typescript"))) add("ok", "dependencies are installed");
-  else add("fail", "dependencies aren't installed", "run `bun run pixels`, then `bun install`, in the kejar-lab folder");
+  else add("fail", "dependencies aren't installed", "run `bun install` in the kejar-lab folder");
 
   // Claude Code
   const claude = await probe.run("claude", ["--version"], { timeoutMs: 15_000 });

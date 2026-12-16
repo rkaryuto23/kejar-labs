@@ -13,6 +13,7 @@ The read-only website over `content/` (design §9). Next.js App Router, static e
 - **Data step:** `app/scripts/build-data.ts` (Bun) reads specs through `ci/lib` and writes `app/generated/site-data.json`. Pages import only that JSON and the types in `app/data/types.ts`: `ci/lib` uses Bun's APIs, which pages can't.
 - **Fixtures:** `bun run site` reads `app/fixtures/`; `bun run site:build` reads `content/`. `SITE_CONTENT=fixtures|content` overrides. Never add a made-up spec to `content/`.
 - Next runs under Bun (`bun --bun next …`), so no Node is needed.
+- `app/` is its own package (own `bun.lock`), not part of the root install; install it with `bun run site:install`.
 
 ## Checks
 

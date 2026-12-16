@@ -25,17 +25,19 @@ stages:
 unit-tests:
   stage: test
   script:
-    # The site (app/) is a workspace, so installing needs the Pixels tarballs first (ADR 0003).
-    - bun run pixels
     - bun install --frozen-lockfile
     - bun run typecheck
     - bun test
 
 # The site builds and type-checks (issue 22). Runs when anything it reads changes, so a spec that
 # breaks the site fails its own MR. Next runs under Bun, so the image needs no Node.
+# Pixels is a private repo (ADR 0003): the job runs only once the project has the CI variables
+# PIXELS_GIT_USER and PIXELS_GIT_TOKEN (a read-only Pixels deploy token, masked and protected).
 site-build:
   stage: test
   rules:
+    - if: $PIXELS_GIT_TOKEN == null || $PIXELS_GIT_TOKEN == ""
+      when: never
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
       changes:
@@ -47,7 +49,7 @@ site-build:
         - .gitlab-ci.yml
   script:
     - bun run pixels
-    - bun install --frozen-lockfile
+    - bun install --cwd app --frozen-lockfile
     - bun run site:typecheck
     - bun run site:build
 

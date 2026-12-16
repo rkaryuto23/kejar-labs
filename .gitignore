@@ -11,3 +11,4 @@ app/.next/
 app/out/
 app/next-env.d.ts
 app/generated/
+app/tsconfig.tsbuildinfo

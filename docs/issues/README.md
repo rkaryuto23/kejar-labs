@@ -52,7 +52,7 @@ Changes to the design that came up after Phase 2 was built.
 
 ## Phase 4: site
 
-Source: design §9 and §12, [ADR 0003](../adr/0003-site-uses-pixels-react-from-a-pinned-checkout.md). Labels to create in GitLab: `phase::4`. Planned 2026-12-14, revised 2026-12-16: `app/` is a Bun workspace that reads specs through `ci/lib`, and Pixels' React package is built from a pinned Pixels commit (#22). Everything except #31 and #32 can be built before the GitLab project exists; GitLab data is tested against a fake API.
+Source: design §9 and §12, [ADR 0003](../adr/0003-site-uses-pixels-react-from-a-pinned-checkout.md). Labels to create in GitLab: `phase::4`. Planned 2026-12-14, revised 2026-12-16: `app/` is its own package whose data step reads specs through `ci/lib`, and Pixels' React package is built from a pinned commit of the private Pixels repo (#22). The site builds in CI only once a Pixels deploy token exists. Everything except #31 and #32 can be built before the GitLab project exists; GitLab data is tested against a fake API.
 
 | # | Title | Type | Blocked by |
 |---|---|---|---|

@@ -1,7 +1,8 @@
 // bun run pixels: packs @kejar-pixels/tokens and @kejar-pixels/react at the commit pinned in
 // app/pixels.version and copies the tarballs to app/vendor/, where app/package.json points (ADR 0003).
 //
-// Runs before `bun install`, so it uses only Bun and Node built-ins. The Pixels checkout is cached
+// Runs before the site's `bun install`, so it uses only Bun and Node built-ins. Pixels is private:
+// it needs read access to the GitLab repo (see authArgs). The Pixels checkout is cached
 // outside the repo (so `bun test` never finds Pixels' own tests): $PIXELS_CACHE, or
 // ~/.cache/kejar-lab/pixels. Pixels' own tests and generated-file checks (which need Python) are
 // not run here; they are Pixels' CI's job.
@@ -42,6 +43,16 @@ function run(command: string, args: string[], cwd: string): string {
   return result.stdout.trim();
 }
 
+// In CI, a read-only deploy token: sent as a header for this one command, never written to a URL
+// or the git config. On a person's computer, git's own login is used instead.
+function authArgs(): string[] {
+  const user = process.env.PIXELS_GIT_USER;
+  const token = process.env.PIXELS_GIT_TOKEN;
+  if (!user || !token) return [];
+  const basic = Buffer.from(`${user}:${token}`).toString("base64");
+  return ["-c", `http.extraHeader=Authorization: Basic ${basic}`];
+}
+
 function headOf(dir: string): string | null {
   if (!existsSync(join(dir, ".git"))) return null;
   const result = spawnSync("git", ["rev-parse", "HEAD"], { cwd: dir, encoding: "utf8" });
@@ -70,10 +81,12 @@ function main(): void {
       case "fetch":
         console.log("pixels: fetching from GitLab…");
         try {
-          run("git", ["fetch", "--quiet", "--depth", "1", "origin", pin], checkout);
+          run("git", [...authArgs(), "fetch", "--quiet", "--depth", "1", "origin", pin], checkout);
         } catch (error) {
-          throw new Error(`${(error as Error).message}
-No network? The first run needs gitlab.com; later runs reuse the cache.`);
+          const message = (error as Error).message.replace(/Authorization: Basic \S+/g, "Authorization: Basic ***");
+          throw new Error(`${message}
+Pixels is a private GitLab repo: you need read access to idsdeveloper/kejar/pixels, with git logged in
+to gitlab.com (or PIXELS_GIT_USER and PIXELS_GIT_TOKEN set, in CI). The first run also needs network.`);
         }
         break;
       case "checkout":

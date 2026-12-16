@@ -79,18 +79,6 @@ describe("doctor", () => {
     ]);
   });
 
-  test("a clone with the site needs the Pixels tarballs before installing", async () => {
-    const base = [`${ROOT}/content/CONTEXT.md`, `${ROOT}/ci/doctor.ts`, `${ROOT}/node_modules/typescript`, `${ROOT}/app/pixels.version`];
-    const missing = await runDoctor(probe({ files: base }));
-    expect(missing.find((f) => f.level === "fail")).toEqual({
-      level: "fail",
-      what: "the site's Pixels packages aren't packed yet",
-      fix: "run `bun run pixels` (the first run downloads Pixels from gitlab.com), then `bun install`",
-    });
-    const packed = await levels(probe({ files: [...base, `${ROOT}/app/vendor/pixels.commit`] }));
-    expect(packed.filter((l) => l.startsWith("fail"))).toEqual([]);
-  });
-
   test("old Bun, old git", async () => {
     const p = probe({ bun: "1.2.9", answers: { "git --version": { ok: true, stdout: "git version 2.9.5\n" } } });
     expect((await levels(p)).filter((l) => l.startsWith("fail"))).toEqual([
