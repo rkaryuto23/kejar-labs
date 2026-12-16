@@ -49,3 +49,22 @@ Changes to the design that came up after Phase 2 was built.
 | [19](19-approved-prototype-is-its-html.md) | The approved prototype is its HTML: drop screenshots, check class names | AFK | 14 |
 | [20](20-github-checks.md) | Temporary: run the checks on GitHub | AFK | — |
 | [21](21-doctor.md) | `bun run doctor`: check a computer's setup | AFK | — |
+
+## Phase 4: site
+
+Source: design §9 and §12, [ADR 0003](../adr/0003-site-uses-pixels-react-from-a-pinned-checkout.md). Labels to create in GitLab: `phase::4`. Planned 2026-12-14, revised 2026-12-16: `app/` is a Bun workspace that reads specs through `ci/lib`, and Pixels' React package is built from a pinned Pixels commit (#22). Everything except #31 and #32 can be built before the GitLab project exists; GitLab data is tested against a fake API.
+
+| # | Title | Type | Blocked by |
+|---|---|---|---|
+| [22](22-site-tracer.md) | Site tracer: `app/` skeleton, spec list from `content/`, built in CI | AFK | — |
+| [23](23-site-spec-page.md) | Spec page: PRD, Prototype and Eng tabs | AFK | 22 |
+| [24](24-site-list-board-filters.md) | Spec list: stage board and filters | AFK | 22 |
+| [25](25-site-glossary.md) | Glossary page: `CONTEXT.md`, searchable, with term → spec links | AFK | 22 |
+| [26](26-site-decisions.md) | Decisions page: `content/adr/` | AFK | 22 |
+| [27](27-site-gitlab-tickets.md) | GitLab data tracer: Tickets tab and issue counts | AFK | 23 |
+| [28](28-site-derived-status.md) | Derived `in-development` status | AFK | 27 |
+| [29](29-site-history.md) | History tab and "changed after approval" | AFK | 27 |
+| [30](30-site-search.md) | Global search (Ctrl+K) | AFK | 23, 25, 26 |
+| [31](31-site-deploy.md) | Deploy: GitLab Pages, members only, rebuilt on merge and every 30 minutes | HITL | 01, 22 |
+| [32](32-phase-4-sign-off.md) | Phase 4 sign-off: the product lead tracks spec 001 on the site | HITL | 31, Phase 3 |
+| [33](33-approval-gate-app.md) | `approval-gate`: `app/` needs one tech approval | AFK | — |
