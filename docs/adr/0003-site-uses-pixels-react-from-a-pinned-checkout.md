@@ -12,7 +12,7 @@ The packages are not on any registry. Pixels' Quick Start installs them by cloni
 ## Decision
 
 - The site uses `@kejar-pixels/react` and `@kejar-pixels/tokens`, installed as the Quick Start describes, not the public stylesheet.
-- The Pixels checkout is **pinned**: one tag or commit in `app/pixels.version`, used by local setup and CI. `bun run pixels` clones Pixels at the pin (or reuses `../kejar-pixels` when it is at the pin) and packs the tarballs. Upgrading Pixels is an MR that bumps the pin.
+- The Pixels checkout is **pinned**: one tag or commit in `app/pixels.version`, used by local setup and CI. `bun run pixels` clones Pixels at the pin into a cache outside the repo (`~/.cache/kejar-lab/pixels`), never a checkout someone works in, and packs the tarballs into `app/vendor/`. Upgrading Pixels is an MR that bumps the pin.
 - No token: the repo is public. If it becomes private, CI gets a read-only deploy token.
 - `app/` is a **root Bun workspace** with its own `package.json`, and reads specs through `ci/lib`, so the site and the CI checks share one definition of a spec. `bun run check` and `bun run doctor` never import the site.
 - The Pixels `kejar-pixels` skill is kept at `app/.claude/skills/kejar-pixels/`, so it guides site work and not `/prototype`.

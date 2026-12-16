@@ -31,8 +31,8 @@ function probe(over: { answers?: Answers; files?: string[]; env?: Record<string,
       const answer = answers[key] ?? { ok: false, stderr: "not found" };
       return { ok: answer.ok, stdout: answer.stdout ?? "", stderr: answer.stderr ?? "" };
     },
-    exists: (path) => files.has(path),
-    read: (path) => (path === "/home/rani/.claude/settings.json" ? (over.settings ?? null) : null),
+    exists: (path) => files.has(path.replaceAll("\\", "/")), // doctor joins paths with \ on Windows
+    read: (path) => (path.replaceAll("\\", "/") === "/home/rani/.claude/settings.json" ? (over.settings ?? null) : null),
   };
 }
 const levels = async (p: Probe, options = {}) => (await runDoctor(p, options)).map((f) => `${f.level} ${f.what}`);
@@ -77,6 +77,18 @@ describe("doctor", () => {
       "dependencies aren't installed",
       "Claude Code isn't installed (no `claude` command)",
     ]);
+  });
+
+  test("a clone with the site needs the Pixels tarballs before installing", async () => {
+    const base = [`${ROOT}/content/CONTEXT.md`, `${ROOT}/ci/doctor.ts`, `${ROOT}/node_modules/typescript`, `${ROOT}/app/pixels.version`];
+    const missing = await runDoctor(probe({ files: base }));
+    expect(missing.find((f) => f.level === "fail")).toEqual({
+      level: "fail",
+      what: "the site's Pixels packages aren't packed yet",
+      fix: "run `bun run pixels` (the first run downloads Pixels from gitlab.com), then `bun install`",
+    });
+    const packed = await levels(probe({ files: [...base, `${ROOT}/app/vendor/pixels.commit`] }));
+    expect(packed.filter((l) => l.startsWith("fail"))).toEqual([]);
   });
 
   test("old Bun, old git", async () => {

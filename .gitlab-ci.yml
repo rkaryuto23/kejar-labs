@@ -25,9 +25,31 @@ stages:
 unit-tests:
   stage: test
   script:
+    # The site (app/) is a workspace, so installing needs the Pixels tarballs first (ADR 0003).
+    - bun run pixels
     - bun install --frozen-lockfile
     - bun run typecheck
     - bun test
+
+# The site builds and type-checks (issue 22). Runs when anything it reads changes, so a spec that
+# breaks the site fails its own MR. Next runs under Bun, so the image needs no Node.
+site-build:
+  stage: test
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+        - app/**/*
+        - content/**/*
+        - ci/lib/**/*
+        - package.json
+        - bun.lock
+        - .gitlab-ci.yml
+  script:
+    - bun run pixels
+    - bun install --frozen-lockfile
+    - bun run site:typecheck
+    - bun run site:build
 
 # In an MR pipeline, the checks compare with the target branch as it is now, not where the branch started.
 .fetch-target: &fetch-target

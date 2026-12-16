@@ -20,6 +20,7 @@ Once per computer. You need [git](https://git-scm.com/downloads), [Claude Code](
    ```sh
    git clone https://gitlab.com/idsdeveloper/kejar/labs.git kejar-lab
    cd kejar-lab
+   bun run pixels  # once: downloads and packs the site's design system (a minute the first time)
    bun install
    bun run doctor  # checks every step above; fix what it marks ✗
    ```

@@ -1,0 +1,23 @@
+{
+  "name": "kejar-lab-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun scripts/build-data.ts --fixtures && bun --bun next dev",
+    "build": "bun scripts/build-data.ts && bun --bun next build",
+    "typecheck": "bun scripts/build-data.ts --fixtures && bun --bun next typegen && tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@kejar-pixels/react": "file:./vendor/kejar-pixels-react-0.1.0.tgz",
+    "@kejar-pixels/tokens": "file:./vendor/kejar-pixels-tokens-0.1.0.tgz",
+    "next": "16.5.0",
+    "react": "19.2.5",
+    "react-dom": "19.2.5"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.3",
+    "typescript": "5.9.3"
+  }
+}

@@ -5,7 +5,7 @@ Kejar's internal home for specs: what we build and why. It replaces Notion. Prod
 ## Layout
 
 ```
-content/                 ← what the team writes (the site renders this later)
+content/                 ← what the team writes; the site renders it
 ├── CONTEXT.md           ← shared glossary, grows as specs need it
 ├── adr/                 ← hard-to-reverse decisions
 └── specs/
@@ -13,6 +13,7 @@ content/                 ← what the team writes (the site renders this later)
         ├── prd.md       ← product, Indonesian; starts with the frontmatter below
         ├── eng.md       ← dev, English
         └── prototype/   ← standalone HTML prototype
+app/                     ← the site: Next.js static export with Pixels (see app/README.md)
 docs/                    ← about kejar-lab itself: design, ADRs, build issues
 ci/                      ← CI scripts (TypeScript, run with Bun) and their unit tests
 .claude/skills/          ← workflow skills shared by everyone (see CLAUDE.md)
@@ -41,7 +42,8 @@ These six fields are the only ones allowed. `in-development` is never written: i
 
 | Job | Checks |
 |---|---|
-| `unit-tests` | type-check and `bun test` over `ci/` |
+| `unit-tests` | type-check and `bun test` over `ci/` and the site's data layer |
+| `site-build` | the site (`app/`) type-checks and builds; on MRs that touch `app/`, `content/`, `ci/lib/` or the package files, and on `main` |
 | `frontmatter-check` | every spec's `prd.md` follows the contract above, and each `status` change is a legal move compared with `main` (see below) |
 | `skills-check` | every folder in `.claude/skills/` is a loadable skill: `SKILL.md` with a matching name and a description, and no broken links |
 | `prototype-check` | each spec's `prototype/index.html` links Pixels' stylesheet, loads nothing else from the network, has `lang="id"` and a state switcher, and uses only class names Pixels (or the page's own `<style>`) defines. An unknown class fails a prototype in progress and only warns once the spec is approved ([ADR 0002](docs/adr/0002-approved-prototype-is-its-html.md)) |
@@ -59,11 +61,16 @@ Until the repo moves to GitLab, `.github/workflows/checks.yml` runs the same che
 Needs [Bun](https://bun.sh) 1.4+.
 
 ```sh
+bun run pixels           # packs Pixels for the site; bun install needs it (ADR 0003)
 bun install
 bun test                 # unit tests
 bun run typecheck
 bun run check            # run the checks against this repo (approval-gate only lists what an MR would need)
 ```
+
+## The site
+
+`app/` is the read-only website over `content/` (design §9), a Bun workspace that reads specs through `ci/lib`. `bun run site` runs it with made-up specs from `app/fixtures/`; `bun run site:build` exports the real `content/` to `app/out/`. Setup and layout: [`app/README.md`](app/README.md).
 
 ## Status changes
 

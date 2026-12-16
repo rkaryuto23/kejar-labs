@@ -33,6 +33,9 @@ jobs:
         with:
           bun-version: 1.4.4
 
+      - name: Pixels tarballs for the site (ADR 0003)
+        run: bun run pixels
+
       - name: Install
         run: bun install --frozen-lockfile
 
@@ -41,6 +44,12 @@ jobs:
 
       - name: unit-tests (bun test)
         run: bun test
+
+      - name: site-build (type check)
+        run: bun run site:typecheck
+
+      - name: site-build (static export)
+        run: bun run site:build
 
       - name: frontmatter-check
         run: bun ci/frontmatter-check.ts
