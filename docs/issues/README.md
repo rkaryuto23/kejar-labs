@@ -52,7 +52,7 @@ Changes to the design that came up after Phase 2 was built.
 
 ## Phase 4: site
 
-Source: design §9 and §12. Labels to create in GitLab: `phase::4`. Planned 2026-12-16: `app/` is a Bun workspace that reads specs through `ci/lib`, and Pixels' React package is built from a pinned Pixels commit (#22). Everything except #31 and #32 can be built before the GitLab project exists; GitLab data is tested against a fake API.
+Source: design §9 and §12, [ADR 0003](../adr/0003-site-uses-pixels-react-from-a-pinned-checkout.md). Labels to create in GitLab: `phase::4`. Planned 2026-12-14, revised 2026-12-16: `app/` is a Bun workspace that reads specs through `ci/lib`, and Pixels' React package is built from a pinned Pixels commit (#22). Everything except #31 and #32 can be built before the GitLab project exists; GitLab data is tested against a fake API.
 
 | # | Title | Type | Blocked by |
 |---|---|---|---|
@@ -67,3 +67,4 @@ Source: design §9 and §12. Labels to create in GitLab: `phase::4`. Planned 202
 | [30](30-site-search.md) | Global search (Ctrl+K) | AFK | 23, 25, 26 |
 | [31](31-site-deploy.md) | Deploy: GitLab Pages, members only, rebuilt on merge and every 30 minutes | HITL | 01, 22 |
 | [32](32-phase-4-sign-off.md) | Phase 4 sign-off: the product lead tracks spec 001 on the site | HITL | 31, Phase 3 |
+| [33](33-approval-gate-app.md) | `approval-gate`: `app/` needs one tech approval | AFK | — |
